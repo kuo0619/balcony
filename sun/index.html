@@ -28,7 +28,7 @@ header p{margin:4px 0 0;color:var(--ink-soft);max-width:68ch}
 .layout{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:18px;align-items:start}
 .side{display:grid;gap:18px;min-width:0}
 .controls{display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 24px);overflow:auto}
-@media (max-width:1180px){.layout{grid-template-columns:300px minmax(0,1fr)}.side{grid-column:2}}
+@media (max-width:1180px){.layout{grid-template-columns:250px minmax(0,1fr) 240px;gap:12px}.side{gap:12px}}   /* 平板橫拿：維持左、中、右三欄，兩側收窄 */
 @media (max-width:820px){.layout{grid-template-columns:1fr}.side{grid-column:auto}.controls{position:static;max-height:none}}
 .grp{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:12px 14px 14px;margin:0;display:flex;flex-direction:column;gap:12px;min-width:0}
 [hidden]{display:none!important}
@@ -863,7 +863,7 @@ function render(){
   const labs=notes.map(n=>{const e=el("div","lab",n.t+(n.s?`<br>${n.s}`:"")); root.appendChild(e); const b=e.getBoundingClientRect(); return {n,e,w:b.width,h:b.height};});
   head.style.left="24px"; head.style.top="18px";
   if(U){ const sl=U.left-P, sr=W-U.right-P, wmax=Math.max(0,...labs.map(l=>l.w));
-    if(Math.max(sl,sr)>=wmax+70){ const right=sr>=sl, x=right?Math.min(U.right+P+56,W-wmax-16):Math.max(16,U.left-P-56-wmax);
+    if(Math.max(sl,sr)>=wmax+34){ const right=sr>=sl, gap=Math.max(14,Math.min(56,(right?sr:sl)-wmax-16)), x=right?Math.min(U.right+P+gap,W-wmax-12):Math.max(12,U.left-P-gap-wmax);
       head.style.left=(right?x:16)+"px";
       labs.sort((a,b)=>(a.n.r.top+a.n.r.bottom)-(b.n.r.top+b.n.r.bottom)); let y=64;
       for(const l of labs){ l.y=Math.max(y,(l.n.r.top+l.n.r.bottom)/2-l.h/2); y=l.y+l.h+14; }
