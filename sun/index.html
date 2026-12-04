@@ -686,6 +686,9 @@ draw();
 #tut.fa{--fs:23px;--fh:27px}
 #tut.fa .lab,#tut.fa .big,#tut.fa .ask h3,#tut.fa .ask p,#tut.fa .cnt{-webkit-text-stroke:.45px #fff}
 #tut.fb{font-family:"TutB","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
+#tut.fa2{--fs:25px;--fh:29px;letter-spacing:.04em}
+#tut.fa2 .lab,#tut.fa2 .big,#tut.fa2 .ask h3,#tut.fa2 .ask p,#tut.fa2 .cnt{-webkit-text-stroke:.85px #fff;text-shadow:0 0 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.75),0 1px 2px rgba(0,0,0,.9)}
+#tut.fa2 .lab{line-height:1.45}
 #tut.fc{font-family:"TutC","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body);--fs:21px;--fh:25px}
 #tut.fd{font-family:"TutD","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
 #tut.fe{font-family:"TutE","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
@@ -726,7 +729,7 @@ draw();
 (()=>{
 const KEY="sun-tut-v1", $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=$("#tut"), help=$("#tutHelp");
-const FONT=(new URLSearchParams(location.search).get("font")||"a").toLowerCase(); root.classList.add({b:"fb",c:"fc",d:"fd",e:"fe"}[FONT]||(FONT.startsWith("i")?"fi":"fa"));
+const FONT=(new URLSearchParams(location.search).get("font")||"a").toLowerCase(); root.classList.add({b:"fb",c:"fc",d:"fd",e:"fe"}[FONT]||(FONT.startsWith("i")?"fi":"fa")); if(FONT==="a2") root.classList.add("fa2");
 const NS="http://www.w3.org/2000/svg";
 const ctl=id=>{const e=document.getElementById(id); return e&&e.closest(".ctl");};
 const vis=e=>{if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0&&!e.closest("[hidden]");};
