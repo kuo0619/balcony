@@ -680,17 +680,19 @@ draw();
 #tut{position:fixed;inset:0;z-index:2000;pointer-events:none;font-family:"Iansui","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body);color:#fff}
 #tut[hidden]{display:none}
 #tut svg.tl{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#tut .dim{fill:rgba(8,12,15,.74);fill-rule:evenodd;pointer-events:visiblePainted}
-#tut .rough{fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+#tut .dim{fill:rgba(8,12,15,.78);fill-rule:evenodd;pointer-events:visiblePainted}
+#tut .dimHole{fill:rgba(8,12,15,.5);pointer-events:none}
+#tut .rough{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
 #tut .rough.thin{stroke-width:1.4;opacity:.7}
-#tut .lab{position:absolute;font-size:21px;line-height:1.3;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
-#tut .lab small{font-size:15px;opacity:.85}
-#tut .big{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-size:34px;line-height:1.35;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
-#tut .big small{display:block;font-size:20px;opacity:.85;margin-top:6px}
+#tut .lab{position:absolute;font-size:20px;line-height:1.35;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+#tut .lab small{font-size:inherit}
+#tut .lab.head{font-size:24px}
+#tut .big{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-size:28px;line-height:1.5;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
+#tut .big small{display:block;font-size:inherit}
 #tut .bar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;pointer-events:auto;
   background:rgba(8,12,15,.55);padding:8px 14px;border-radius:14px}
-#tut .bar .cnt{font-size:18px;opacity:.85;margin-right:4px;white-space:nowrap}
-#tut button{font:inherit;font-size:19px;color:#fff;background:transparent;border:2px solid #fff;padding:4px 16px 6px;cursor:pointer;white-space:nowrap;
+#tut .bar .cnt{font-size:20px;margin-right:4px;white-space:nowrap}
+#tut button{font:inherit;font-size:20px;color:#fff;background:transparent;border:2px solid #fff;padding:4px 16px 6px;cursor:pointer;white-space:nowrap;
   border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
 #tut button:hover{background:rgba(255,255,255,.14)}
 #tut button.pri{background:#fff;color:#14191c}
@@ -698,10 +700,10 @@ draw();
 #tut button.ghost{border-color:transparent;opacity:.8;text-decoration:underline;text-underline-offset:4px}
 #tut button[disabled]{opacity:.35;cursor:default}
 #tut .ask{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;text-align:center;padding:30px 40px 26px;max-width:min(520px,90vw)}
-#tut .ask h3{margin:0 0 6px;font-size:34px;font-weight:400}
-#tut .ask p{margin:0 0 22px;font-size:20px;opacity:.9}
+#tut .ask h3{margin:0 0 8px;font-size:24px;font-weight:400}
+#tut .ask p{margin:0 0 22px;font-size:20px}
 #tut .ask .row{display:flex;gap:14px;justify-content:center}
-#tut .ask .tip{margin:18px 0 0;font-size:16px;opacity:.75}
+#tut .ask .tip{margin:18px 0 0;font-size:20px}
 #tut .ask svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 @media print{#tutHelp,#tut{display:none!important}}
 </style>
@@ -781,14 +783,14 @@ const STEPS=[
 
 // ---------- 手繪線條 ----------
 let seed=1; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;}; const j=a=>(rnd()-.5)*2*a;
-function rLine(x0,y0,x1,y1,a=2.2){const mx=(x0+x1)/2+j(a*1.6),my=(y0+y1)/2+j(a*1.6);
+function rLine(x0,y0,x1,y1,a=1.4){const mx=(x0+x1)/2+j(a*1.6),my=(y0+y1)/2+j(a*1.6);
   return `M${(x0+j(a)).toFixed(1)},${(y0+j(a)).toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${(x1+j(a)).toFixed(1)},${(y1+j(a)).toFixed(1)}`;}
-function rRect(r,pad=5){const x0=r.left-pad,y0=r.top-pad,x1=r.right+pad,y1=r.bottom+pad,o=6; let d="";
+function rRect(r,pad=5){const x0=r.left-pad,y0=r.top-pad,x1=r.right+pad,y1=r.bottom+pad,o=4; let d="";
   d+=rLine(x0-o*rnd(),y0,x1+o*rnd(),y0)+rLine(x1,y0-o*rnd(),x1,y1+o*rnd())+rLine(x1+o*rnd(),y1,x0-o*rnd(),y1)+rLine(x0,y1+o*rnd(),x0,y0+3);   // 角落故意交錯、不完全閉合
   return d;}
-function rArrow(x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,b=Math.min(40,L*.22)*(rnd()<.5?-1:1);
+function rArrow(x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,b=Math.min(24,L*.12)*(dx>=0?1:-1);
   const cx=(x0+x1)/2+nx*b,cy=(y0+y1)/2+ny*b; let d=`M${x0.toFixed(1)},${y0.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
-  const ang=Math.atan2(y1-cy,x1-cx),h=13; for(const s of [-1,1]){const a=ang+Math.PI+s*.45+j(.08); d+=`M${x1.toFixed(1)},${y1.toFixed(1)} L${(x1+Math.cos(a)*h).toFixed(1)},${(y1+Math.sin(a)*h).toFixed(1)}`;}
+  const ang=Math.atan2(y1-cy,x1-cx),h=12; for(const s of [-1,1]){const a=ang+Math.PI+s*.45; d+=`M${x1.toFixed(1)},${y1.toFixed(1)} L${(x1+Math.cos(a)*h).toFixed(1)},${(y1+Math.sin(a)*h).toFixed(1)}`;}
   return d;}
 const edgePt=(r,px,py)=>{const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2,dx=px-cx,dy=py-cy; if(!dx&&!dy) return [cx,cy];
   const sx=(r.width/2+6)/Math.abs(dx||1e-9),sy=(r.height/2+6)/Math.abs(dy||1e-9),s=Math.min(sx,sy); return [cx+dx*s,cy+dy*s];};
@@ -827,14 +829,14 @@ function render(){
   for(const r of holes){const x=r.left-P,y=r.top-P,w=r.width+2*P,h=r.height+2*P; d+=`M${x+R},${y}H${x+w-R}Q${x+w},${y} ${x+w},${y+R}V${y+h-R}Q${x+w},${y+h} ${x+w-R},${y+h}H${x+R}Q${x},${y+h} ${x},${y+h-R}V${y+R}Q${x},${y} ${x+R},${y}Z`;}
   const dim=document.createElementNS(NS,"path"); dim.setAttribute("class","dim"); dim.setAttribute("d",d); svg.appendChild(dim);
   const pathOf=(dd,cls="rough")=>{const p=document.createElementNS(NS,"path"); p.setAttribute("class",cls); p.setAttribute("d",dd); svg.appendChild(p);};
-  for(const r of holes) pathOf(rRect(r,P+3),"rough thin");
+  if(holes.length){ let hd=""; for(const r of holes){const x=r.left-P,y=r.top-P,w=r.width+2*P,h=r.height+2*P; hd+=`M${x+R},${y}H${x+w-R}Q${x+w},${y} ${x+w},${y+R}V${y+h-R}Q${x+w},${y+h} ${x+w-R},${y+h}H${x+R}Q${x},${y+h} ${x},${y+h-R}V${y+R}Q${x},${y} ${x+R},${y}Z`;} pathOf(hd,"dimHole"); }
   // 標題
-  const head=el("div","lab",`<span style="font-size:26px">${S.task?"試試看":S.title}</span>`); root.appendChild(head);
+  const head=el("div","lab head",S.task?"試試看":S.title); root.appendChild(head);
   // 大字（開場）
   if(S.big){ const b=el("div","big",S.big[0]+`<small>${S.big[1]}</small>`); b.style.top=Math.max(90,H*.36)+"px"; root.appendChild(b); }
   // 標註位置
   const U=holes.length?holes.reduce((a,r)=>({left:Math.min(a.left,r.left),top:Math.min(a.top,r.top),right:Math.max(a.right,r.right),bottom:Math.max(a.bottom,r.bottom)}),{left:1e9,top:1e9,right:-1e9,bottom:-1e9}):null;
-  const labs=notes.map(n=>{const e=el("div","lab",n.t+(n.s?`<br><small>${n.s}</small>`:"")); root.appendChild(e); const b=e.getBoundingClientRect(); return {n,e,w:b.width,h:b.height};});
+  const labs=notes.map(n=>{const e=el("div","lab",n.t+(n.s?`<br>${n.s}`:"")); root.appendChild(e); const b=e.getBoundingClientRect(); return {n,e,w:b.width,h:b.height};});
   head.style.left="24px"; head.style.top="18px";
   if(U){ const sl=U.left-P, sr=W-U.right-P, wmax=Math.max(0,...labs.map(l=>l.w));
     if(Math.max(sl,sr)>=wmax+70){ const right=sr>=sl, x=right?Math.min(U.right+P+56,W-wmax-16):Math.max(16,U.left-P-56-wmax);
