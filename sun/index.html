@@ -51,6 +51,8 @@ header p{margin:4px 0 0;color:var(--ink-soft);max-width:68ch}
 #faz{margin-top:8px}
 .seg button{font:inherit;font-size:.82rem;line-height:1.5;border:1px solid var(--line);background:transparent;color:var(--ink);padding:2px 8px;border-radius:4px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.legend.mini{margin-top:8px;font-size:.78rem;gap:4px 12px}
+.note.assume{font-size:.78rem}
 .hint{font-size:.78em;font-weight:400;color:var(--ink-soft);opacity:.85;margin-left:6px}
 details.more{margin-top:6px;font-size:.8rem;color:var(--ink-soft)}
 details.more>summary{cursor:pointer;list-style:none;display:inline-block;padding:2px 0;user-select:none}
@@ -75,8 +77,9 @@ svg{display:block;width:100%;height:auto}
 .scroll svg{min-width:540px}
 svg text{font-family:var(--f-mono);fill:var(--ink-soft)}
 .read{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
-.read dt{color:var(--ink-soft);font-size:.85rem}
-.read dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.read dt{color:var(--ink-soft);font-size:.85rem;white-space:nowrap}
+.read dt .hint{margin-left:4px}
+.read dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .read dd.key{color:var(--sun);font-weight:500;font-size:1.05rem}
 .note{font-size:.85rem;color:var(--ink-soft);margin:10px 0 0}
 .status{margin-top:10px;padding:8px 10px;border-radius:4px;background:var(--paper);font-size:.9rem}
@@ -184,13 +187,13 @@ svg text{font-family:var(--f-mono);fill:var(--ink-soft)}
       <section class="card">
         <h2>太陽軌跡<small class="hint">從上往下看</small></h2>
         <svg id="plan" viewBox="0 0 300 270" role="img" aria-label="太陽方位與陽台朝向平面圖"></svg>
-        <p class="note">橘線是太陽一天走的路，數字是幾點；越靠近圓心太陽越高。灰色是室內、虛線是陽台。</p>
+        <div class="legend mini"><span><i class="sw" style="background:var(--sun);height:3px"></i>太陽軌跡（數字＝幾點）</span><span><i class="sw" style="background:var(--sun);border-radius:50%;width:9px;height:9px"></i>此刻太陽</span><span><i class="sw" style="background:var(--wall);outline:1px solid var(--ink)"></i>室內</span><span><i class="sw" style="background:transparent;outline:1px dashed var(--ink)"></i>陽台</span><span>越靠圓心＝太陽越高</span></div>
         <details class="more"><summary>詳細說明</summary><ul><li>圓心是太陽在正頭頂（高度角 90°），兩個虛線圈是 60°、30°，外圈是地平線。</li><li>曲線在橫線上方代表太陽偏北，下方代表偏南。</li></ul></details>
       </section>
       <section class="card">
         <h2>此刻數值</h2>
         <dl class="read" id="read"></dl>
-        <p class="note">假設樓高 3 m、女兒牆 1.1 m、落地門 2.2 m、窗台 0.9 m／窗頂 2.1 m（老公寓常見尺寸）。</p>
+        <p class="note assume">假設｜樓高 3 m・女兒牆 1.1 m・落地門 2.2 m・窗 0.9～2.1 m</p>
         <details class="more"><summary>詳細說明</summary><ul><li>樓高＝室內淨高 2.85 m＋樓板 0.15 m。</li><li>對面建築和我家同樓高，雨遮裝在每層離地 2.5 m；選「單棟」時，對面進深假設 12 m。</li><li>依 NOAA 太陽位置公式計算。</li></ul></details>
       </section>
       <section class="card" id="nbCard">
@@ -552,30 +555,30 @@ function draw(){
   document.getElementById("plan").innerHTML=p;
 
   // ---- readouts & status
-  const rd=[["太陽高度角（altitude）",s.alt>0?s.alt.toFixed(1)+"°":(st.time<720?"尚未日出":"已日落")],
-            ["太陽方位角（azimuth）",s.alt>0?s.az.toFixed(1)+"°":"—"],
-            ["水平遮陰角（HSA）",s.alt>0?g.hsa.toFixed(1)+"°":"—"]];
+  const rd=[["太陽高度<small class=hint>altitude</small>",s.alt>0?s.alt.toFixed(1)+"°":(st.time<720?"未日出":"已日落")],
+            ["太陽方位<small class=hint>azimuth</small>",s.alt>0?s.az.toFixed(1)+"°":"—"],
+            ["水平遮陰角<small class=hint>HSA</small>",s.alt>0?g.hsa.toFixed(1)+"°":"—"]];
   let status="", more=[];
   if(!g.up){status=st.time<720?"太陽還沒出來":"太陽已下山";}
   else if(!g.front){status="太陽在背面，陽台照不到"; more.push(`水平遮陰角 ${g.hsa.toFixed(0)}°；超過 ±90° 太陽就在牆的後方。`);}
   else{
     const k=Math.tan(g.p*Math.PI/180), shadeH=DE*k+(H-HT);
-    rd.push(["剖面角（畫圖用）",g.p.toFixed(1)+"°","key"]);
+    rd.push(["剖面角<small class=hint>畫圖用</small>",g.p.toFixed(1)+"°","key"]);
     if(E>0) rd.push(["雨遮長度",E.toFixed(2)+" m"]);
-    if(W>0) rd.push(["可用深度（陽台＋外擴）",(D+W).toFixed(2)+" m"]);
-    rd.push([(st.up==="roof"?"屋頂樓板":"上層樓板")+(E>0?"＋雨遮":"")+"往下遮住高度",Math.min(shadeH,9.99).toFixed(2)+" m"]);
+    if(W>0) rd.push(["陽台＋外擴",(D+W).toFixed(2)+" m"]);
+    rd.push([(E>0?"樓板＋雨遮":"樓板")+"遮住開口<small class=hint>從上往下</small>",Math.min(shadeH,9.99).toFixed(2)+" m"]);
     const OPs=OPENING[st.open], need=Math.atan((HT-OPs.sill)/DE)*180/Math.PI, needD=(HT-OPs.sill)/k;
     const hi=H-shadeH, lo=st.para==="solid"?Math.max(0,PH-D*k):0;
     let a=Math.max(OPs.sill,lo), b=Math.min(OPs.head,hi);
     let nbBlk=false; if(sh&&b>a){ const [r0,r1]=litRun(sh,-b/k,-a/k,0.005); if(r1-r0<0.01){ b=a; nbBlk=true; } else { a=-r1*k; b=-r0*k; } }   // keep only the indoor floor the neighbour leaves lit
-    if(sh){ rd.push(["鄰棟遮擋",nbFloorText(sh,D)]); }
+    if(sh){ const t=nbFloorText(sh,D); rd.push(["對面擋到",t.startsWith("整個")?"整層":t==="沒有遮到陽台"?"沒擋到":t.startsWith("只遮到")?"只擋女兒牆":t.startsWith("陽台地板全")?"地板全擋":t.replace("陽台地板離牆 ","").replace(" 被遮","")]); }
     if(b<=a){
       status=nbBlk?"被對面建築擋住，室內沒有直射光":`陽光照不到${OPs.name}`;
       if(nbBlk) more.push(`陽光原本可以穿過${OPs.name}，但射向室內地板的光都被對面建築擋住。`);
-      rd.push(["室內地板直射光","無"]);
+      rd.push(["室內照到<small class=hint>距開口</small>","無"]);
     } else {
       const f1=a/k, f2=b/k;
-      rd.push(["室內地板被照到（離開口）",`${f1.toFixed(2)}～${f2.toFixed(2)} m`]);
+      rd.push(["室內照到<small class=hint>距開口</small>",`${f1.toFixed(2)}～${f2.toFixed(2)} m`]);
       const far=needD>9.99;
       status=(f1<0.05?`陽光從${OPs.name}照進室內 ${f2.toFixed(2)} m`:`陽光照到室內離${OPs.name} ${f1.toFixed(2)}～${f2.toFixed(2)} m 處`)+"。"
         +(far?`光線太低，靠陽台深度很難全遮${OPs.name}。`:E>0?`要全遮${OPs.name}，雨遮需伸出 ${Math.max(0,needD-D).toFixed(2)} m（現在 ${E.toFixed(2)} m）。`:`要全遮${OPs.name}，陽台需深 ${needD.toFixed(2)} m（現在 ${D.toFixed(2)} m），或加雨遮補足。`);
@@ -636,10 +639,10 @@ function drawNb(D,g,c0,k,sh){
   }
   let nmore=[];
   if(sh){ const ft=nbFloorText(sh,D);
-    note=ft==="整個陽台都在對面建築的陰影裡"?`${f} 樓陽台整層在對面陰影裡`:ft==="沒有遮到陽台"?`${f} 樓陽台沒被對面擋到`:`${f} 樓${ft}`;
+    note=ft==="整個陽台都在對面建築的陰影裡"?`${f} 樓整層在對面陰影裡`:ft==="沒有遮到陽台"?`${f} 樓沒被對面擋到`:`${f} 樓${ft}`;
     nmore.push(`此刻剖面角 ${g.p.toFixed(0)}°。`);
     if(st.nbt==="row"){ const cs=nbCorners(D), need=Math.max(...cs.map(([x,z])=>Math.atan2(z-PH,x-D)*180/Math.PI));
-      note+=need<=0?"；對面比女兒牆低，擋不到。":`；剖面角 ≥ ${need.toFixed(0)}° 的時段才照得到女兒牆頂。`; }
+      note+=need<=0?"（對面比女兒牆低，擋不到）":`（剖面角 ${need.toFixed(0)}° 以上才照得到）`; }
     else { const tH=Math.tan(g.hsa*Math.PI/180), yF=G*tH, yB=(G+NBDEPTH)*tH, ya=st.no-st.nl/2, yb=st.no+st.nl/2;
       const side=y=>Math.abs(y)<0.05?"正前方":(y<0?"左側":"右側")+" "+Math.abs(y).toFixed(1)+" m";
       const hit=Math.max(Math.min(yF,yB),ya)<=Math.min(Math.max(yF,yB),yb);
@@ -731,8 +734,11 @@ draw();
   const on=()=>getComputedStyle(R).position==="sticky";
   const stuck=e=>e.getBoundingClientRect().top<=parseFloat(getComputedStyle(e).top)+1;
   const panes=t=>t&&t.closest&&t.closest(".controls,.side,#tut,#tutHelp");
+  // 左右欄高度＝螢幕上看得到的範圍（頁首還在時也不會被切到）
+  const fit=()=>{ if(!on()){ L.style.maxHeight=R.style.maxHeight=""; return; } for(const p of [L,R]){ const t=Math.max(p.getBoundingClientRect().top,parseFloat(getComputedStyle(p).top)); p.style.maxHeight=Math.max(200,innerHeight-t-12)+"px"; } };
+  addEventListener("resize",fit); addEventListener("load",fit); if(window.visualViewport) visualViewport.addEventListener("resize",fit); fit();
   let last=scrollY;
-  addEventListener("scroll",()=>{const d=scrollY-last; last=scrollY; if(!d||!on()) return; for(const p of [L,R]) if(stuck(p)) p.scrollTop+=d;},{passive:true});
+  addEventListener("scroll",()=>{const d=scrollY-last; last=scrollY; fit(); if(!d||!on()) return; for(const p of [L,R]) if(stuck(p)) p.scrollTop+=d;},{passive:true});
   const atEnd=dy=>dy>0?Math.ceil(scrollY+innerHeight)>=document.documentElement.scrollHeight-1:scrollY<=0;
   const push=dy=>{for(const p of [L,R]) p.scrollTop+=dy;};
   addEventListener("wheel",e=>{ if(!FOLLOW_AT_END||!on()||panes(e.target)) return; const dy=e.deltaMode===1?e.deltaY*16:e.deltaY; if(atEnd(dy)) push(dy); },{passive:true});
