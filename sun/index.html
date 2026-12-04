@@ -679,10 +679,16 @@ draw();
 #tutHelp:hover{border-color:var(--accent);color:var(--accent)}
 @font-face{font-family:"TutA";src:url("fonts/tut-a.woff") format("woff");font-display:swap}
 @font-face{font-family:"TutB";src:url("fonts/tut-b.woff") format("woff");font-display:swap}
+@font-face{font-family:"TutC";src:url("fonts/tut-c.woff") format("woff");font-display:swap}
+@font-face{font-family:"TutD";src:url("fonts/tut-d.woff") format("woff");font-display:swap}
+@font-face{font-family:"TutE";src:url("fonts/tut-e.woff") format("woff");font-display:swap}
 #tut{position:fixed;inset:0;z-index:2000;pointer-events:none;color:#fff;--fs:20px;--fh:24px;font-family:"TutA","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
 #tut.fa{--fs:23px;--fh:27px}
 #tut.fa .lab,#tut.fa .big,#tut.fa .ask h3,#tut.fa .ask p,#tut.fa .cnt{-webkit-text-stroke:.45px #fff}
 #tut.fb{font-family:"TutB","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
+#tut.fc{font-family:"TutC","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body);--fs:21px;--fh:25px}
+#tut.fd{font-family:"TutD","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
+#tut.fe{font-family:"TutE","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
 #tut.fi{font-family:"Iansui","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
 #tut[hidden]{display:none}
 #tut svg.tl{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -720,7 +726,7 @@ draw();
 (()=>{
 const KEY="sun-tut-v1", $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=$("#tut"), help=$("#tutHelp");
-const FONT=(new URLSearchParams(location.search).get("font")||"a").toLowerCase(); root.classList.add(FONT==="b"?"fb":FONT.startsWith("i")?"fi":"fa");
+const FONT=(new URLSearchParams(location.search).get("font")||"a").toLowerCase(); root.classList.add({b:"fb",c:"fc",d:"fd",e:"fe"}[FONT]||(FONT.startsWith("i")?"fi":"fa"));
 const NS="http://www.w3.org/2000/svg";
 const ctl=id=>{const e=document.getElementById(id); return e&&e.closest(".ctl");};
 const vis=e=>{if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0&&!e.closest("[hidden]");};
@@ -914,7 +920,7 @@ addEventListener("keydown",e=>{ if(root.hidden) return;
   if(e.key==="Escape") close();
   else if(cur>=0&&(e.key==="ArrowRight")&&!STEPS[cur].task){cur++;startStep();}
   else if(cur>0&&e.key==="ArrowLeft"){cur--;startStep();} });
-let seen=null; try{seen=localStorage.getItem(KEY);}catch(e){}
+let seen=null; try{seen=localStorage.getItem(KEY);}catch(e){} if(new URLSearchParams(location.search).get("font")) seen=null;
 if(!seen) setTimeout(ask,400);
 window.__tut={open,close,ask};
 })();
