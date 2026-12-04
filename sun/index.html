@@ -78,7 +78,7 @@ svg{display:block;width:100%;height:auto}
 svg text{font-family:var(--f-mono);fill:var(--ink-soft)}
 .read{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
 .read dt{color:var(--ink-soft);font-size:.85rem;white-space:nowrap}
-.read dt .hint{margin-left:4px}
+.read dt .hint{display:block;margin:0;font-size:.72rem;line-height:1.1}
 .read dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .read dd.key{color:var(--sun);font-weight:500;font-size:1.05rem}
 .note{font-size:.85rem;color:var(--ink-soft);margin:10px 0 0}
@@ -566,7 +566,7 @@ function draw(){
     rd.push(["剖面角<small class=hint>畫圖用</small>",g.p.toFixed(1)+"°","key"]);
     if(E>0) rd.push(["雨遮長度",E.toFixed(2)+" m"]);
     if(W>0) rd.push(["陽台＋外擴",(D+W).toFixed(2)+" m"]);
-    rd.push([(E>0?"樓板＋雨遮":"樓板")+"遮住開口<small class=hint>從上往下</small>",Math.min(shadeH,9.99).toFixed(2)+" m"]);
+    rd.push([(st.open==="door"?"門":"窗")+"頂往下陰影",Math.min(shadeH,9.99).toFixed(2)+" m"]);
     const OPs=OPENING[st.open], need=Math.atan((HT-OPs.sill)/DE)*180/Math.PI, needD=(HT-OPs.sill)/k;
     const hi=H-shadeH, lo=st.para==="solid"?Math.max(0,PH-D*k):0;
     let a=Math.max(OPs.sill,lo), b=Math.min(OPs.head,hi);
@@ -578,7 +578,7 @@ function draw(){
       rd.push(["室內照到<small class=hint>距開口</small>","無"]);
     } else {
       const f1=a/k, f2=b/k;
-      rd.push(["室內照到<small class=hint>距開口</small>",`${f1.toFixed(2)}～${f2.toFixed(2)} m`]);
+      rd.push(["室內照到<small class=hint>距開口</small>",`${f1<0.005?"0":f1.toFixed(2)}～${f2.toFixed(2)} m`]);
       const far=needD>9.99;
       status=(f1<0.05?`陽光從${OPs.name}照進室內 ${f2.toFixed(2)} m`:`陽光照到室內離${OPs.name} ${f1.toFixed(2)}～${f2.toFixed(2)} m 處`)+"。"
         +(far?`光線太低，靠陽台深度很難全遮${OPs.name}。`:E>0?`要全遮${OPs.name}，雨遮需伸出 ${Math.max(0,needD-D).toFixed(2)} m（現在 ${E.toFixed(2)} m）。`:`要全遮${OPs.name}，陽台需深 ${needD.toFixed(2)} m（現在 ${D.toFixed(2)} m），或加雨遮補足。`);
