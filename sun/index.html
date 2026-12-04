@@ -29,7 +29,11 @@ header p{margin:4px 0 0;color:var(--ink-soft);max-width:68ch}
 .side{display:grid;gap:18px;min-width:0}
 .controls{display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 24px);overflow:auto}
 @media (max-width:1180px){.layout{grid-template-columns:250px minmax(0,1fr) 240px;gap:12px}.side{gap:12px}}   /* 平板橫拿：維持左、中、右三欄，兩側收窄 */
-@media (max-width:820px){.layout{grid-template-columns:1fr}.side{grid-column:auto}.controls{position:static;max-height:none}}
+@media (min-width:821px){   /* 三欄各自捲動：左、右欄是獨立捲軸；捲中間（整頁）時左右跟著動 */
+  .side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+  .controls{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+  .wrap{padding-bottom:12px}}   /* 底部留白不超過 12px，左右欄捲到底時才不會被往上推 */
+@media (max-width:820px){.side{position:static;max-height:none;overflow:visible}.layout{grid-template-columns:1fr}.side{grid-column:auto}.controls{position:static;max-height:none}}
 .grp{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:12px 14px 14px;margin:0;display:flex;flex-direction:column;gap:12px;min-width:0}
 [hidden]{display:none!important}
 
@@ -672,6 +676,23 @@ function updateCat(info){
 draw();
 </script>
 
+<script>
+// ===== 捲動連動：捲左欄／右欄只動自己；捲中間（整頁）時左右兩欄移動相同距離 =====
+(()=>{const L=document.querySelector(".controls"), R=document.querySelector(".side"); if(!L||!R) return;
+  const FOLLOW_AT_END=true;   // 中間已經到底（或到頂）時，繼續在中間滑動仍會帶動左右兩欄
+  const on=()=>getComputedStyle(R).position==="sticky";
+  const stuck=e=>e.getBoundingClientRect().top<=parseFloat(getComputedStyle(e).top)+1;
+  const panes=t=>t&&t.closest&&t.closest(".controls,.side,#tut,#tutHelp");
+  let last=scrollY;
+  addEventListener("scroll",()=>{const d=scrollY-last; last=scrollY; if(!d||!on()) return; for(const p of [L,R]) if(stuck(p)) p.scrollTop+=d;},{passive:true});
+  const atEnd=dy=>dy>0?Math.ceil(scrollY+innerHeight)>=document.documentElement.scrollHeight-1:scrollY<=0;
+  const push=dy=>{for(const p of [L,R]) p.scrollTop+=dy;};
+  addEventListener("wheel",e=>{ if(!FOLLOW_AT_END||!on()||panes(e.target)) return; const dy=e.deltaMode===1?e.deltaY*16:e.deltaY; if(atEnd(dy)) push(dy); },{passive:true});
+  let ty=null;
+  addEventListener("touchstart",e=>{ ty=(panes(e.target)||e.touches.length>1)?null:e.touches[0].clientY; },{passive:true});
+  addEventListener("touchmove",e=>{ if(ty==null||!FOLLOW_AT_END||!on()) return; const y=e.touches[0].clientY, dy=ty-y; ty=y; if(atEnd(dy)) push(dy); },{passive:true});
+})();
+</script>
 <!-- ===== 使用說明（教程）：第一次打開會問；之後按右上角「？使用說明」 ===== -->
 <style>
 #tutHelp{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(14px,env(safe-area-inset-right,0px));z-index:1900;font:600 14px var(--f-body);color:var(--ink);background:var(--sheet);border:1.5px solid var(--ink-soft);padding:6px 14px 7px;cursor:pointer;
@@ -827,7 +848,7 @@ function open(i=0){cur=i; taskStage=0; help.hidden=true; root.hidden=false; sig=
 function startStep(){const S=STEPS[cur]; detachTask(); if(S.task) taskStage=Math.min(taskStage,2);
   const hs=(S.task?[secCard(),ctl("time")]:S.holes?S.holes():[]).filter(vis);
   // 先捲主頁面（圖卡），再捲左側面板（左側是固定欄，自己會捲）
-  const inCtl=e=>!!e.closest(".controls"), main=hs.filter(e=>!inCtl(e)), side=hs.filter(inCtl);
+  const inCtl=e=>!!e.closest(".controls,.side")&&getComputedStyle(e.closest(".controls,.side")).position==="sticky", main=hs.filter(e=>!inCtl(e)), side=hs.filter(inCtl);
   if(main.length){ const r=main.map(e=>e.getBoundingClientRect()); const top=Math.min(...r.map(x=>x.top)), bot=Math.max(...r.map(x=>x.bottom));
     if(top<60||bot>innerHeight-80) scrollBy({top:(bot-top<innerHeight-140)?(top+bot)/2-innerHeight/2:top-70,behavior:"instant"}); }
   for(const e of side) e.scrollIntoView({block:"nearest",inline:"nearest"});
