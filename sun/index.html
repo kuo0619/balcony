@@ -677,22 +677,29 @@ draw();
 #tutHelp{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(14px,env(safe-area-inset-right,0px));z-index:1900;font:600 14px var(--f-body);color:var(--ink);background:var(--sheet);border:1.5px solid var(--ink-soft);padding:6px 14px 7px;cursor:pointer;
   border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 #tutHelp:hover{border-color:var(--accent);color:var(--accent)}
-#tut{position:fixed;inset:0;z-index:2000;pointer-events:none;font-family:"Iansui","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body);color:#fff}
+@font-face{font-family:"TutA";src:url("fonts/tut-a.woff") format("woff");font-display:swap}
+@font-face{font-family:"TutB";src:url("fonts/tut-b.woff") format("woff");font-display:swap}
+#tut{position:fixed;inset:0;z-index:2000;pointer-events:none;color:#fff;--fs:20px;--fh:24px;font-family:"TutA","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
+#tut.fa{--fs:23px;--fh:27px}
+#tut.fa .lab,#tut.fa .big,#tut.fa .ask h3,#tut.fa .ask p,#tut.fa .cnt{-webkit-text-stroke:.45px #fff}
+#tut.fb{font-family:"TutB","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
+#tut.fi{font-family:"Iansui","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body)}
 #tut[hidden]{display:none}
 #tut svg.tl{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #tut .dim{fill:rgba(8,12,15,.78);fill-rule:evenodd;pointer-events:visiblePainted}
 #tut .dimHole{fill:rgba(8,12,15,.5);pointer-events:none}
 #tut .rough{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
 #tut .rough.thin{stroke-width:1.4;opacity:.7}
-#tut .lab{position:absolute;font-size:20px;line-height:1.35;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+#tut .dot{fill:#fff;stroke:rgba(8,12,15,.8);stroke-width:2}
+#tut .lab{position:absolute;font-size:var(--fs);line-height:1.35;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
 #tut .lab small{font-size:inherit}
-#tut .lab.head{font-size:24px}
-#tut .big{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-size:28px;line-height:1.5;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
+#tut .lab.head{font-size:var(--fh)}
+#tut .big{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-size:calc(var(--fs)*1.4);line-height:1.5;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
 #tut .big small{display:block;font-size:inherit}
 #tut .bar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;pointer-events:auto;
   background:rgba(8,12,15,.55);padding:8px 14px;border-radius:14px}
-#tut .bar .cnt{font-size:20px;margin-right:4px;white-space:nowrap}
-#tut button{font:inherit;font-size:20px;color:#fff;background:transparent;border:2px solid #fff;padding:4px 16px 6px;cursor:pointer;white-space:nowrap;
+#tut .bar .cnt{font-size:var(--fs);margin-right:4px;white-space:nowrap}
+#tut button{font:inherit;font-size:var(--fs);color:#fff;background:transparent;border:2px solid #fff;padding:4px 16px 6px;cursor:pointer;white-space:nowrap;
   border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
 #tut button:hover{background:rgba(255,255,255,.14)}
 #tut button.pri{background:#fff;color:#14191c}
@@ -700,10 +707,10 @@ draw();
 #tut button.ghost{border-color:transparent;opacity:.8;text-decoration:underline;text-underline-offset:4px}
 #tut button[disabled]{opacity:.35;cursor:default}
 #tut .ask{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;text-align:center;padding:30px 40px 26px;max-width:min(520px,90vw)}
-#tut .ask h3{margin:0 0 8px;font-size:24px;font-weight:400}
-#tut .ask p{margin:0 0 22px;font-size:20px}
+#tut .ask h3{margin:0 0 8px;font-size:var(--fh);font-weight:400}
+#tut .ask p{margin:0 0 22px;font-size:var(--fs)}
 #tut .ask .row{display:flex;gap:14px;justify-content:center}
-#tut .ask .tip{margin:18px 0 0;font-size:20px}
+#tut .ask .tip{margin:18px 0 0;font-size:var(--fs)}
 #tut .ask svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 @media print{#tutHelp,#tut{display:none!important}}
 </style>
@@ -713,6 +720,7 @@ draw();
 (()=>{
 const KEY="sun-tut-v1", $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=$("#tut"), help=$("#tutHelp");
+const FONT=(new URLSearchParams(location.search).get("font")||"a").toLowerCase(); root.classList.add(FONT==="b"?"fb":FONT.startsWith("i")?"fi":"fa");
 const NS="http://www.w3.org/2000/svg";
 const ctl=id=>{const e=document.getElementById(id); return e&&e.closest(".ctl");};
 const vis=e=>{if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0&&!e.closest("[hidden]");};
@@ -727,6 +735,12 @@ const clipTo=(r,c)=>{if(!r||!c) return r; const o={left:Math.max(r.left,c.left),
 const linePt=(sel,t=.5)=>{const e=$(sel); if(!vis(e)) return null; const m=e.getScreenCTM(), c=e.ownerSVGElement.getBoundingClientRect(); const g=k=>+e.getAttribute(k);
   const P=[]; for(let i=0;i<=200;i++){const u=i/200, x=g("x1")+(g("x2")-g("x1"))*u, y=g("y1")+(g("y2")-g("y1"))*u, X=m.a*x+m.c*y+m.e, Y=m.b*x+m.d*y+m.f; if(X>c.left+4&&X<c.right-4&&Y>c.top+4&&Y<c.bottom-4) P.push([X,Y]);}
   if(!P.length) return null; const p=P[Math.floor((P.length-1)*t)]; return ptBox(p[0],p[1]);};
+const ctr=r=>r?ptBox((r.left+r.right)/2,(r.top+r.bottom)/2):null;
+const leftPt=r=>r?ptBox(r.left-6,(r.top+r.bottom)/2):null;
+// SVG 座標 → 螢幕座標
+const svgPt=(svg,x,y)=>{const m=svg.getScreenCTM(); return [m.a*x+m.c*y+m.e, m.b*x+m.d*y+m.f];};
+const polyPt=(sel,t)=>{const e=$(sel); if(!vis(e)) return null; const P=e.getAttribute("points").trim().split(/\s+/).map(q=>q.split(",").map(Number)); const p=P[Math.floor((P.length-1)*t)], m=e.getScreenCTM(); return ptBox(m.a*p[0]+m.c*p[1]+m.e, m.b*p[0]+m.d*p[1]+m.f);};
+const ringPt=(rad,deg)=>{const c=$$("#plan circle").find(e=>+e.getAttribute("r")>90); if(!vis(c)) return null; const cx=+c.getAttribute("cx"),cy=+c.getAttribute("cy"),a=deg*Math.PI/180; const [x,y]=svgPt(c.ownerSVGElement,cx+Math.cos(a)*rad,cy+Math.sin(a)*rad); return ptBox(x,y);};
 const areaPt=(sel,test)=>{const r=clipTo(pick(sel,test),$(sel.split(" ")[0]).getBoundingClientRect()); return r?ptBox((r.left+r.right)/2,(r.top+r.bottom)/2):null;};
 const secCard=()=>$("#sec").closest(".card"), planCard=()=>$("#plan").closest(".card"), readCard=()=>$("#read").closest(".card");
 const nbOn=()=>vis($("#nbCard"));
@@ -763,21 +777,21 @@ const STEPS=[
   {el:()=>ctl("no"),t:"單棟：對面偏左或偏右"}]},
  {title:"剖面圖",holes:()=>[secCard()],notes:[
   {r:()=>linePt("#sec line.ray",.35),t:"橘線：此刻的光"},
-  {r:()=>pick("#sec text",txt(/°$/)),t:"剖面角（profile angle）",s:"畫遮陽時用這個角度"},
+  {r:()=>ctr(pick("#sec text",txt(/°$/))),t:"剖面角（profile angle）",s:"畫遮陽時用這個角度"},
   {r:()=>areaPt("#sec polygon",e=>e.getAttribute("fill")==="var(--sun-fill)"),t:"橘色區：陽台照到陽光"},
-  {r:()=>pick("#sec text",txt(/^\d+:00$/)),t:"細線＋數字：其他整點"},
-  {el:()=>$(".legend"),t:"顏色看這裡"}]},
+  {r:()=>ctr(pick("#sec text",txt(/^1[67]:00$/))),t:"細線＋數字：其他整點"},
+  {el:()=>$(".legend"),t:"顏色看這裡",nobox:true}]},
  {title:"平面圖＋太陽軌跡",holes:()=>[planCard()],notes:[
-  {r:()=>pick("#plan polyline"),t:"橘色曲線：今天太陽走的路"},
-  {r:()=>pick("#plan circle",e=>e.getAttribute("r")==="7"),t:"大圓點：此刻的太陽"},
-  {r:()=>pick("#plan circle",e=>e.getAttribute("stroke-dasharray")),t:"虛線圈：高度角 60°、30°"},
-  {r:()=>{const c=pick("#plan circle",e=>+e.getAttribute("r")>90); if(!c) return null; const x=(c.left+c.right)/2,y=(c.top+c.bottom)/2; return {left:x-6,top:y-6,right:x+6,bottom:y+6,width:12,height:12};},t:"圓心：太陽在正頭頂"}]},
+  {r:()=>polyPt("#plan polyline",.22),t:"橘色曲線：今天太陽走的路"},
+  {r:()=>ctr(pick("#plan circle",e=>e.getAttribute("r")==="7")),t:"大圓點：此刻的太陽"},
+  {r:()=>ringPt(63.33,215),t:"虛線圈：高度角 30°、60°"},
+  {r:()=>ringPt(0,0),t:"圓心：太陽在正頭頂"}]},
  {title:"此刻數值與鄰棟關係圖",holes:()=>[readCard(),$("#nbCard")],notes:[
-  {r:()=>pick("#read dt",txt(/高度角/)),t:"太陽離地面多高"},
-  {r:()=>pick("#read dt",txt(/方位角/)),t:"太陽在哪個方向"},
-  {r:()=>pick("#read dt",txt(/剖面角/)),t:"畫圖用的角度"},
-  {el:()=>$("#nbsvg"),t:"整棟剖面：看誰擋到誰",off:"打開④鄰棟才會出現"},
-  {el:()=>$("#nbplan"),t:"從上往下看兩棟"}]},
+  {r:()=>leftPt(pick("#read dt",txt(/高度角/))),t:"太陽離地面多高"},
+  {r:()=>leftPt(pick("#read dt",txt(/方位角/))),t:"太陽在哪個方向"},
+  {r:()=>leftPt(pick("#read dt",txt(/剖面角/))),t:"畫圖用的角度"},
+  {el:()=>$("#nbsvg"),t:"整棟剖面：看誰擋到誰",off:"打開④鄰棟才會出現",nobox:true},
+  {el:()=>$("#nbplan"),t:"從上往下看兩棟",nobox:true}]},
  {title:"試試看",task:true}
 ];
 
@@ -810,6 +824,7 @@ function startStep(){const S=STEPS[cur]; detachTask(); if(S.task) taskStage=Math
   for(const e of side) e.scrollIntoView({block:"nearest",inline:"nearest"});
   if(S.task) attachTask(); sig=""; }
 function loop(){ if(cur<0) return; render(); raf=requestAnimationFrame(loop); }
+if(document.fonts) document.fonts.addEventListener("loadingdone",()=>{sig="";});
 
 // ---------- 畫面 ----------
 function rectOf(e){const r=e.getBoundingClientRect(); return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};}
@@ -819,7 +834,7 @@ function render(){
   const notes=(S.task?taskNotes():S.notes||[]).map(n=>{let r=null,t=n.t,s=n.s;
       if(n.r) r=n.r(); else { const e=n.el(); if(vis(e)) r=rectOf(e); else if(n.off&&vis(ctl("nbsw"))){ t=n.off; s=null; r=rectOf(ctl("nbsw")); } }
       if(r&&!r.pt) r=clipTo(r,{left:0,top:0,right:W,bottom:H});
-      return {r,t,s,side:n.side,off:!r&&n.off};}).filter(n=>n.r);
+      return {r,t,s,side:n.side,nobox:n.nobox,off:!r&&n.off};}).filter(n=>n.r);
   const key=[W,H,cur,taskStage,...holes.map(r=>[r.left,r.top,r.width,r.height].map(Math.round).join()),...notes.map(n=>n.t+[n.r.left,n.r.top,n.r.width,n.r.height].map(Math.round).join())].join("|");
   if(key===sig) return; sig=key; seed=cur*977+taskStage*31+7;
   root.innerHTML="";
@@ -852,10 +867,10 @@ function render(){
   for(const l of labs){ l.x=Math.max(16,Math.min(W-l.w-16,l.x)); l.e.style.left=l.x+"px"; l.e.style.top=l.y+"px"; const r=l.n.r;
     const ax=l.side==="L"?l.x-8:l.side==="R"?l.x+l.w+8:l.x+l.w/2, ay=l.side==="T"?l.y-6:l.side==="B"?l.y+l.h+6:l.y+Math.min(16,l.h/2);
     const small=r.width<28&&r.height<28, rr=small?{left:r.left-6,top:r.top-6,right:r.right+6,bottom:r.bottom+6,width:r.width+12,height:r.height+12}:r;
-    if(r.pt){ const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2; let dd=""; for(let k=0;k<=14;k++){const a=k/12*Math.PI*2+.3, q=11+j(1.5); dd+=(k?"L":"M")+(cx+Math.cos(a)*q).toFixed(1)+","+(cy+Math.sin(a)*q).toFixed(1);} pathOf(dd); }
-    else pathOf(rRect(rr,4));
+    if(r.pt){ const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2, c=document.createElementNS(NS,"circle"); c.setAttribute("cx",cx); c.setAttribute("cy",cy); c.setAttribute("r",5); c.setAttribute("class","dot"); svg.appendChild(c); }
+    else if(!l.n.nobox) pathOf(rRect(rr,4));
     if(l.n.side==="in") continue;
-    const [ex,ey]=edgePt(r.pt?{left:r.left-6,top:r.top-6,right:r.right+6,bottom:r.bottom+6,width:r.width+12,height:r.height+12}:rr,ax,ay); if(Math.hypot(ex-ax,ey-ay)>18) pathOf(rArrow(ax,ay,ex,ey)); }
+    const [ex,ey]=edgePt(r.pt?{left:r.left+1,top:r.top+1,right:r.right-1,bottom:r.bottom-1,width:r.width-2,height:r.height-2}:rr,ax,ay); if(Math.hypot(ex-ax,ey-ay)>18) pathOf(rArrow(ax,ay,ex,ey)); }
   // 下方按鈕列
   const bar=el("div","bar"); root.appendChild(bar);
   bar.appendChild(el("span","cnt",`${cur+1}／${STEPS.length}`));
