@@ -2,7 +2,7 @@
 <title>陽台日照剖面圖</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: drafting sheet — controls strip on top, section drawing (main) + plan & readouts (side), stacks on phone */
 :root{
@@ -670,6 +670,237 @@ function updateCat(info){
   catTimer=setTimeout(settle,dur*1000);
 }
 draw();
+</script>
+
+<!-- ===== 使用說明（教程）：第一次打開會問；之後按右上角「？使用說明」 ===== -->
+<style>
+#tutHelp{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(14px,env(safe-area-inset-right,0px));z-index:1900;font:600 14px var(--f-body);color:var(--ink);background:var(--sheet);border:1.5px solid var(--ink-soft);padding:6px 14px 7px;cursor:pointer;
+  border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#tutHelp:hover{border-color:var(--accent);color:var(--accent)}
+#tut{position:fixed;inset:0;z-index:2000;pointer-events:none;font-family:"Iansui","Kaiti TC","BiauKai","DFKai-SB","標楷體",var(--f-body);color:#fff}
+#tut[hidden]{display:none}
+#tut svg.tl{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tut .dim{fill:rgba(8,12,15,.74);fill-rule:evenodd;pointer-events:visiblePainted}
+#tut .rough{fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+#tut .rough.thin{stroke-width:1.4;opacity:.7}
+#tut .lab{position:absolute;font-size:21px;line-height:1.3;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+#tut .lab small{font-size:15px;opacity:.85}
+#tut .big{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-size:34px;line-height:1.35;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
+#tut .big small{display:block;font-size:20px;opacity:.85;margin-top:6px}
+#tut .bar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;pointer-events:auto;
+  background:rgba(8,12,15,.55);padding:8px 14px;border-radius:14px}
+#tut .bar .cnt{font-size:18px;opacity:.85;margin-right:4px;white-space:nowrap}
+#tut button{font:inherit;font-size:19px;color:#fff;background:transparent;border:2px solid #fff;padding:4px 16px 6px;cursor:pointer;white-space:nowrap;
+  border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
+#tut button:hover{background:rgba(255,255,255,.14)}
+#tut button.pri{background:#fff;color:#14191c}
+#tut button.pri:hover{background:#e9eef0}
+#tut button.ghost{border-color:transparent;opacity:.8;text-decoration:underline;text-underline-offset:4px}
+#tut button[disabled]{opacity:.35;cursor:default}
+#tut .ask{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;text-align:center;padding:30px 40px 26px;max-width:min(520px,90vw)}
+#tut .ask h3{margin:0 0 6px;font-size:34px;font-weight:400}
+#tut .ask p{margin:0 0 22px;font-size:20px;opacity:.9}
+#tut .ask .row{display:flex;gap:14px;justify-content:center}
+#tut .ask .tip{margin:18px 0 0;font-size:16px;opacity:.75}
+#tut .ask svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+@media print{#tutHelp,#tut{display:none!important}}
+</style>
+<button id="tutHelp" type="button" aria-label="打開使用說明">？使用說明</button>
+<div id="tut" hidden role="dialog" aria-modal="true" aria-label="使用說明"></div>
+<script>
+(()=>{
+const KEY="sun-tut-v1", $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const root=$("#tut"), help=$("#tutHelp");
+const NS="http://www.w3.org/2000/svg";
+const ctl=id=>{const e=document.getElementById(id); return e&&e.closest(".ctl");};
+const vis=e=>{if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0&&!e.closest("[hidden]");};
+// 依條件找 SVG 內的元素，取外框聯集
+const pick=(sel,test)=>{const els=$$(sel).filter(e=>(!test||test(e))&&vis(e)); if(!els.length) return null;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const e of els){const r=e.getBoundingClientRect(); x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom);}
+  return {left:x0,top:y0,right:x1,bottom:y1,width:x1-x0,height:y1-y0};};
+const txt=re=>e=>re.test(e.textContent.trim());
+const ptBox=(x,y)=>({left:x-7,top:y-7,right:x+7,bottom:y+7,width:14,height:14,pt:true});
+const clipTo=(r,c)=>{if(!r||!c) return r; const o={left:Math.max(r.left,c.left),top:Math.max(r.top,c.top),right:Math.min(r.right,c.right),bottom:Math.min(r.bottom,c.bottom)}; o.width=o.right-o.left; o.height=o.bottom-o.top; return o.width>2&&o.height>2?o:null;};
+// 線段在圖內可見部分的某一點（t：0～1）
+const linePt=(sel,t=.5)=>{const e=$(sel); if(!vis(e)) return null; const m=e.getScreenCTM(), c=e.ownerSVGElement.getBoundingClientRect(); const g=k=>+e.getAttribute(k);
+  const P=[]; for(let i=0;i<=200;i++){const u=i/200, x=g("x1")+(g("x2")-g("x1"))*u, y=g("y1")+(g("y2")-g("y1"))*u, X=m.a*x+m.c*y+m.e, Y=m.b*x+m.d*y+m.f; if(X>c.left+4&&X<c.right-4&&Y>c.top+4&&Y<c.bottom-4) P.push([X,Y]);}
+  if(!P.length) return null; const p=P[Math.floor((P.length-1)*t)]; return ptBox(p[0],p[1]);};
+const areaPt=(sel,test)=>{const r=clipTo(pick(sel,test),$(sel.split(" ")[0]).getBoundingClientRect()); return r?ptBox((r.left+r.right)/2,(r.top+r.bottom)/2):null;};
+const secCard=()=>$("#sec").closest(".card"), planCard=()=>$("#plan").closest(".card"), readCard=()=>$("#read").closest(".card");
+const nbOn=()=>vis($("#nbCard"));
+
+// ---------- 步驟內容（短句，每句 15 字內） ----------
+const STEPS=[
+ {title:"這個工具在做什麼",big:["看陽光怎麼照進陽台","左邊調條件，右邊看結果"],
+  notes:[{el:()=>$(".controls"),t:"在這裡調條件",side:"in"},{el:secCard,t:"在這裡看結果",side:"in"}]},
+ {title:"① 地點與時間",holes:()=>[$(".g1")],notes:[
+  {el:()=>ctl("city"),t:"選你住的城市"},
+  {el:()=>ctl("season"),t:"夏至太陽最高、冬至最低"},
+  {el:()=>ctl("time"),t:"拉桿：6～18 點"},
+  {el:()=>ctl("catsw"),t:"裝飾用，可隱藏 🐱"}]},
+ {title:"② 陽台本體",holes:()=>[$(".g2")],notes:[
+  {el:()=>ctl("face"),t:"陽台面向哪一方",s:"按鈕或拉桿都可以"},
+  {el:()=>ctl("depth"),t:"拉桿調陽台深度"},
+  {el:()=>ctl("para"),t:"實心擋光、鐵柵透光"},
+  {el:()=>ctl("open"),t:"落地門或窗戶"},
+  {el:()=>ctl("up"),t:"住頂樓就選屋頂"}]},
+ {title:"③ 加裝物",holes:()=>[$(".g3")],notes:[
+  {el:()=>ctl("awn"),t:"波浪鐵皮雨遮，不透光",s:"選「加雨遮」可調長度"},
+  {el:()=>ctl("alen"),t:"雨遮伸出多長"},
+  {el:()=>ctl("cage"),t:"白鐵欄杆，透光透風",s:"選「加外擴」可調深度"},
+  {el:()=>ctl("cw"),t:"外擴伸出多深"},
+  {el:()=>ctl("cst"),t:"只改畫法，不影響計算"}]},
+ {title:"④ 鄰棟（對面建築）",holes:()=>[$(".g4")],notes:[
+  {el:()=>ctl("nbsw"),t:"打開才算對面的影子",s:"選「考慮」會多出設定"},
+  {el:()=>ctl("gap"),t:"巷子有多寬"},
+  {el:()=>ctl("nfl"),t:"對面有幾層樓"},
+  {el:()=>ctl("myf"),t:"我家住幾樓"},
+  {el:()=>ctl("pn"),t:"對面雨遮伸多長"},
+  {el:()=>ctl("nbt"),t:"整排連棟或單棟"},
+  {el:()=>ctl("nl"),t:"單棟：對面多寬"},
+  {el:()=>ctl("no"),t:"單棟：對面偏左或偏右"}]},
+ {title:"剖面圖",holes:()=>[secCard()],notes:[
+  {r:()=>linePt("#sec line.ray",.35),t:"橘線：此刻的光"},
+  {r:()=>pick("#sec text",txt(/°$/)),t:"剖面角（profile angle）",s:"畫遮陽時用這個角度"},
+  {r:()=>areaPt("#sec polygon",e=>e.getAttribute("fill")==="var(--sun-fill)"),t:"橘色區：陽台照到陽光"},
+  {r:()=>pick("#sec text",txt(/^\d+:00$/)),t:"細線＋數字：其他整點"},
+  {el:()=>$(".legend"),t:"顏色看這裡"}]},
+ {title:"平面圖＋太陽軌跡",holes:()=>[planCard()],notes:[
+  {r:()=>pick("#plan polyline"),t:"橘色曲線：今天太陽走的路"},
+  {r:()=>pick("#plan circle",e=>e.getAttribute("r")==="7"),t:"大圓點：此刻的太陽"},
+  {r:()=>pick("#plan circle",e=>e.getAttribute("stroke-dasharray")),t:"虛線圈：高度角 60°、30°"},
+  {r:()=>{const c=pick("#plan circle",e=>+e.getAttribute("r")>90); if(!c) return null; const x=(c.left+c.right)/2,y=(c.top+c.bottom)/2; return {left:x-6,top:y-6,right:x+6,bottom:y+6,width:12,height:12};},t:"圓心：太陽在正頭頂"}]},
+ {title:"此刻數值與鄰棟關係圖",holes:()=>[readCard(),$("#nbCard")],notes:[
+  {r:()=>pick("#read dt",txt(/高度角/)),t:"太陽離地面多高"},
+  {r:()=>pick("#read dt",txt(/方位角/)),t:"太陽在哪個方向"},
+  {r:()=>pick("#read dt",txt(/剖面角/)),t:"畫圖用的角度"},
+  {el:()=>$("#nbsvg"),t:"整棟剖面：看誰擋到誰",off:"打開④鄰棟才會出現"},
+  {el:()=>$("#nbplan"),t:"從上往下看兩棟"}]},
+ {title:"試試看",task:true}
+];
+
+// ---------- 手繪線條 ----------
+let seed=1; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;}; const j=a=>(rnd()-.5)*2*a;
+function rLine(x0,y0,x1,y1,a=2.2){const mx=(x0+x1)/2+j(a*1.6),my=(y0+y1)/2+j(a*1.6);
+  return `M${(x0+j(a)).toFixed(1)},${(y0+j(a)).toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${(x1+j(a)).toFixed(1)},${(y1+j(a)).toFixed(1)}`;}
+function rRect(r,pad=5){const x0=r.left-pad,y0=r.top-pad,x1=r.right+pad,y1=r.bottom+pad,o=6; let d="";
+  d+=rLine(x0-o*rnd(),y0,x1+o*rnd(),y0)+rLine(x1,y0-o*rnd(),x1,y1+o*rnd())+rLine(x1+o*rnd(),y1,x0-o*rnd(),y1)+rLine(x0,y1+o*rnd(),x0,y0+3);   // 角落故意交錯、不完全閉合
+  return d;}
+function rArrow(x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,b=Math.min(40,L*.22)*(rnd()<.5?-1:1);
+  const cx=(x0+x1)/2+nx*b,cy=(y0+y1)/2+ny*b; let d=`M${x0.toFixed(1)},${y0.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
+  const ang=Math.atan2(y1-cy,x1-cx),h=13; for(const s of [-1,1]){const a=ang+Math.PI+s*.45+j(.08); d+=`M${x1.toFixed(1)},${y1.toFixed(1)} L${(x1+Math.cos(a)*h).toFixed(1)},${(y1+Math.sin(a)*h).toFixed(1)}`;}
+  return d;}
+const edgePt=(r,px,py)=>{const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2,dx=px-cx,dy=py-cy; if(!dx&&!dy) return [cx,cy];
+  const sx=(r.width/2+6)/Math.abs(dx||1e-9),sy=(r.height/2+6)/Math.abs(dy||1e-9),s=Math.min(sx,sy); return [cx+dx*s,cy+dy*s];};
+
+// ---------- 狀態 ----------
+let cur=-1, sig="", raf=0, taskStage=0;
+const el=(t,cls,html)=>{const e=document.createElement(t); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;};
+const save=()=>{try{localStorage.setItem(KEY,"done");}catch(e){}};
+function close(){cur=-1; cancelAnimationFrame(raf); root.hidden=true; root.innerHTML=""; help.hidden=false; save(); detachTask();}
+function open(i=0){cur=i; taskStage=0; help.hidden=true; root.hidden=false; sig=""; startStep(); loop();}
+function startStep(){const S=STEPS[cur]; detachTask(); if(S.task) taskStage=Math.min(taskStage,2);
+  const hs=(S.task?[secCard(),ctl("time")]:S.holes?S.holes():[]).filter(vis);
+  // 先捲主頁面（圖卡），再捲左側面板（左側是固定欄，自己會捲）
+  const inCtl=e=>!!e.closest(".controls"), main=hs.filter(e=>!inCtl(e)), side=hs.filter(inCtl);
+  if(main.length){ const r=main.map(e=>e.getBoundingClientRect()); const top=Math.min(...r.map(x=>x.top)), bot=Math.max(...r.map(x=>x.bottom));
+    if(top<60||bot>innerHeight-80) scrollBy({top:(bot-top<innerHeight-140)?(top+bot)/2-innerHeight/2:top-70,behavior:"instant"}); }
+  for(const e of side) e.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(S.task) attachTask(); sig=""; }
+function loop(){ if(cur<0) return; render(); raf=requestAnimationFrame(loop); }
+
+// ---------- 畫面 ----------
+function rectOf(e){const r=e.getBoundingClientRect(); return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};}
+function render(){
+  const S=STEPS[cur], W=innerWidth, H=innerHeight;
+  const holes=(S.task?taskHoles():S.holes?S.holes():[]).filter(vis).map(rectOf);
+  const notes=(S.task?taskNotes():S.notes||[]).map(n=>{let r=null,t=n.t,s=n.s;
+      if(n.r) r=n.r(); else { const e=n.el(); if(vis(e)) r=rectOf(e); else if(n.off&&vis(ctl("nbsw"))){ t=n.off; s=null; r=rectOf(ctl("nbsw")); } }
+      if(r&&!r.pt) r=clipTo(r,{left:0,top:0,right:W,bottom:H});
+      return {r,t,s,side:n.side,off:!r&&n.off};}).filter(n=>n.r);
+  const key=[W,H,cur,taskStage,...holes.map(r=>[r.left,r.top,r.width,r.height].map(Math.round).join()),...notes.map(n=>n.t+[n.r.left,n.r.top,n.r.width,n.r.height].map(Math.round).join())].join("|");
+  if(key===sig) return; sig=key; seed=cur*977+taskStage*31+7;
+  root.innerHTML="";
+  const svg=document.createElementNS(NS,"svg"); svg.setAttribute("class","tl"); root.appendChild(svg);
+  // 半透明黑底＋挖洞
+  let d=`M0,0H${W}V${H}H0Z`; const P=8, R=12;
+  for(const r of holes){const x=r.left-P,y=r.top-P,w=r.width+2*P,h=r.height+2*P; d+=`M${x+R},${y}H${x+w-R}Q${x+w},${y} ${x+w},${y+R}V${y+h-R}Q${x+w},${y+h} ${x+w-R},${y+h}H${x+R}Q${x},${y+h} ${x},${y+h-R}V${y+R}Q${x},${y} ${x+R},${y}Z`;}
+  const dim=document.createElementNS(NS,"path"); dim.setAttribute("class","dim"); dim.setAttribute("d",d); svg.appendChild(dim);
+  const pathOf=(dd,cls="rough")=>{const p=document.createElementNS(NS,"path"); p.setAttribute("class",cls); p.setAttribute("d",dd); svg.appendChild(p);};
+  for(const r of holes) pathOf(rRect(r,P+3),"rough thin");
+  // 標題
+  const head=el("div","lab",`<span style="font-size:26px">${S.task?"試試看":S.title}</span>`); root.appendChild(head);
+  // 大字（開場）
+  if(S.big){ const b=el("div","big",S.big[0]+`<small>${S.big[1]}</small>`); b.style.top=Math.max(90,H*.36)+"px"; root.appendChild(b); }
+  // 標註位置
+  const U=holes.length?holes.reduce((a,r)=>({left:Math.min(a.left,r.left),top:Math.min(a.top,r.top),right:Math.max(a.right,r.right),bottom:Math.max(a.bottom,r.bottom)}),{left:1e9,top:1e9,right:-1e9,bottom:-1e9}):null;
+  const labs=notes.map(n=>{const e=el("div","lab",n.t+(n.s?`<br><small>${n.s}</small>`:"")); root.appendChild(e); const b=e.getBoundingClientRect(); return {n,e,w:b.width,h:b.height};});
+  head.style.left="24px"; head.style.top="18px";
+  if(U){ const sl=U.left-P, sr=W-U.right-P, wmax=Math.max(0,...labs.map(l=>l.w));
+    if(Math.max(sl,sr)>=wmax+70){ const right=sr>=sl, x=right?Math.min(U.right+P+56,W-wmax-16):Math.max(16,U.left-P-56-wmax);
+      head.style.left=(right?x:16)+"px";
+      labs.sort((a,b)=>(a.n.r.top+a.n.r.bottom)-(b.n.r.top+b.n.r.bottom)); let y=64;
+      for(const l of labs){ l.y=Math.max(y,(l.n.r.top+l.n.r.bottom)/2-l.h/2); y=l.y+l.h+14; }
+      const over=y-14-(H-80); if(over>0) for(let k=labs.length-1,lim=H-80;k>=0;k--){ const l=labs[k]; l.y=Math.min(l.y,lim-l.h); lim=l.y-14; }
+      for(const l of labs){ l.x=right?x:x+wmax-l.w; l.side=right?"L":"R"; } }
+    else { const below=H-U.bottom-P>U.top-P, gap=24; let x=16, y=below?U.bottom+P+gap+40:Math.max(64,U.top-P-gap-40-Math.max(...labs.map(l=>l.h)));   // 平板直拿：放在上方或下方
+      for(const l of labs){ if(x+l.w>W-16){x=16; y+= (below?1:-1)*(l.h+16);} l.x=x; l.y=y; l.side=below?"T":"B"; x+=l.w+28; } } }
+  else { // 開場：標註放在目標裡面中間偏下
+    for(const l of labs){ const r=l.n.r; l.x=(r.left+r.right)/2-l.w/2; l.y=l.n.side==="in"?Math.min(H-130,Math.max(H*.36+130,Math.min(r.bottom,H)-160)):Math.min(H-140,r.bottom+60); l.side="T"; } }
+  for(const l of labs){ l.x=Math.max(16,Math.min(W-l.w-16,l.x)); l.e.style.left=l.x+"px"; l.e.style.top=l.y+"px"; const r=l.n.r;
+    const ax=l.side==="L"?l.x-8:l.side==="R"?l.x+l.w+8:l.x+l.w/2, ay=l.side==="T"?l.y-6:l.side==="B"?l.y+l.h+6:l.y+Math.min(16,l.h/2);
+    const small=r.width<28&&r.height<28, rr=small?{left:r.left-6,top:r.top-6,right:r.right+6,bottom:r.bottom+6,width:r.width+12,height:r.height+12}:r;
+    if(r.pt){ const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2; let dd=""; for(let k=0;k<=14;k++){const a=k/12*Math.PI*2+.3, q=11+j(1.5); dd+=(k?"L":"M")+(cx+Math.cos(a)*q).toFixed(1)+","+(cy+Math.sin(a)*q).toFixed(1);} pathOf(dd); }
+    else pathOf(rRect(rr,4));
+    if(l.n.side==="in") continue;
+    const [ex,ey]=edgePt(r.pt?{left:r.left-6,top:r.top-6,right:r.right+6,bottom:r.bottom+6,width:r.width+12,height:r.height+12}:rr,ax,ay); if(Math.hypot(ex-ax,ey-ay)>18) pathOf(rArrow(ax,ay,ex,ey)); }
+  // 下方按鈕列
+  const bar=el("div","bar"); root.appendChild(bar);
+  bar.appendChild(el("span","cnt",`${cur+1}／${STEPS.length}`));
+  const btn=(t,cls,fn,dis)=>{const b=el("button",cls,t); b.type="button"; if(dis) b.disabled=true; b.onclick=fn; bar.appendChild(b); return b;};
+  btn("上一步","",()=>{cur--;startStep();},cur===0);
+  if(S.task){ if(taskStage<2) btn("幫我示範","",demo); btn(taskStage>=2?"完成":"結束說明","pri",close); }
+  else btn("下一步","pri",()=>{cur++;startStep();});
+  btn("跳過","ghost",close);
+}
+
+// ---------- 最後一步：自己動手 ----------
+const TARGET=1020;   // 17:00
+function taskHoles(){return taskStage===0?[ctl("time"),secCard()]:taskStage===1?[ctl("season"),secCard()]:[];}
+function taskNotes(){
+  if(taskStage===0) return [{el:()=>ctl("time"),t:"把時間拉到 17 點看看",s:"光線會變低、照得更深"}, {r:()=>linePt("#sec line.ray",.35),t:"看這條橘線怎麼動"}];
+  if(taskStage===1) return [{el:()=>ctl("season"),t:"再按「冬至」比比看",s:"冬天太陽比較低"}, {r:()=>areaPt("#sec polygon",e=>e.getAttribute("fill")==="var(--sun-fill)")||linePt("#sec line.ray",.35),t:"照到的範圍變了嗎？"}];
+  return [{el:()=>$("#tutHelp"),t:"完成！之後可按這裡再看一次",s:"現在畫面上的設定都可以繼續玩"}];}
+function onTime(){ if(+$("#time").value>=TARGET&&taskStage===0){ taskStage=1; sig=""; } }
+function onSeason(e){ const b=e.target.closest("button"); if(b&&/冬至/.test(b.textContent)&&taskStage===1){ taskStage=2; sig=""; help.hidden=false; } }
+function attachTask(){ $("#time").addEventListener("input",onTime); $("#season").addEventListener("click",onSeason); onTime(); }
+function detachTask(){ $("#time").removeEventListener("input",onTime); $("#season").removeEventListener("click",onSeason); }
+let demoT=0;
+function demo(){ clearInterval(demoT);
+  if(taskStage===0){ const t=$("#time"); let v=+t.value; if(v>=TARGET){v=600;} const step=v<TARGET?10:-10;
+    demoT=setInterval(()=>{ v+=step; t.value=v; t.dispatchEvent(new Event("input",{bubbles:true})); if(v===TARGET){clearInterval(demoT);} },28); }
+  else if(taskStage===1){ const b=$$("#season button").find(b=>/冬至/.test(b.textContent)); if(b) b.click(); } }
+
+// ---------- 開場詢問 ----------
+function ask(){ help.hidden=true; root.hidden=false; root.innerHTML="";
+  const svg=document.createElementNS(NS,"svg"); svg.setAttribute("class","tl"); root.appendChild(svg);
+  const dim=document.createElementNS(NS,"path"); dim.setAttribute("class","dim"); dim.setAttribute("d",`M0,0H${innerWidth}V${innerHeight}H0Z`); svg.appendChild(dim);
+  const box=el("div","ask",`<h3>第一次使用嗎？</h3><p>要看一下使用說明嗎？大約 1 分鐘</p><div class="row"><button type="button" class="pri" data-a="go">看說明</button><button type="button" data-a="no">不用了</button></div><p class="tip">之後可按右上角「？使用說明」再看</p>`);
+  root.appendChild(box);
+  requestAnimationFrame(()=>{ const r=box.getBoundingClientRect(); seed=11; const p=document.createElementNS(NS,"path"); p.setAttribute("class","rough"); p.setAttribute("d",rRect({left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height},0)); svg.appendChild(p); });
+  box.querySelector('[data-a="go"]').onclick=()=>open(0);
+  box.querySelector('[data-a="no"]').onclick=close;
+  box.querySelector('[data-a="go"]').focus(); }
+
+help.onclick=()=>open(0);
+addEventListener("keydown",e=>{ if(root.hidden) return;
+  if(e.key==="Escape") close();
+  else if(cur>=0&&(e.key==="ArrowRight")&&!STEPS[cur].task){cur++;startStep();}
+  else if(cur>0&&e.key==="ArrowLeft"){cur--;startStep();} });
+let seen=null; try{seen=localStorage.getItem(KEY);}catch(e){}
+if(!seen) setTimeout(ask,400);
+window.__tut={open,close,ask};
+})();
 </script>
 
 </body></html>
