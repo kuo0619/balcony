@@ -50,6 +50,10 @@ header p{margin:4px 0 0;color:var(--ink-soft);max-width:68ch}
 #faz{margin-top:8px}
 .seg button{font:inherit;font-size:.82rem;line-height:1.5;border:1px solid var(--line);background:transparent;color:var(--ink);padding:2px 8px;border-radius:4px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+#cityPop{position:fixed;z-index:1500;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;display:grid;gap:8px;font-family:var(--f-body)}
+#cityPop[hidden]{display:none}
+#cityPop .cg{display:grid;grid-template-columns:40px 1fr;align-items:start;gap:6px}
+#cityPop .cg>span{font-size:.78rem;color:var(--ink-soft);padding-top:4px}
 .seg button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input[type=range]{width:100%;accent-color:var(--sun);margin:0}
 .ticks{position:relative;height:12px;line-height:1;font-family:var(--f-mono);font-size:.7rem;color:var(--ink-soft)}
@@ -190,6 +194,14 @@ svg text{font-family:var(--f-mono);fill:var(--ink-soft)}
 
 <script>
 const CITIES={"台北":[25.04,121.51],"台中":[24.15,120.67],"台南":[22.99,120.21],"高雄":[22.63,120.30]};
+// 其他縣市（縣市政府所在地的經緯度；同一縣市內日照角度差不到 0.5°）
+const CITY_MORE={
+  "北部":{"新北":[25.01,121.46],"桃園":[24.99,121.30],"基隆":[25.13,121.74],"新竹市":[24.81,120.97],"新竹縣":[24.83,121.01]},
+  "中部":{"苗栗":[24.56,120.82],"彰化":[24.08,120.54],"南投":[23.90,120.69],"雲林":[23.70,120.53]},
+  "南部":{"嘉義市":[23.48,120.45],"嘉義縣":[23.46,120.33],"屏東":[22.67,120.49]},
+  "東部":{"宜蘭":[24.75,121.75],"花蓮":[23.99,121.60],"台東":[22.76,121.14]},
+  "離島":{"澎湖":[23.57,119.57],"金門":[24.44,118.32],"連江（馬祖）":[26.16,119.95]}};
+const CITY_ALL=Object.assign({},CITIES,...Object.values(CITY_MORE));
 const SEASONS={"夏至":[2026,5,21],"冬至":[2026,11,22]};
 const FACES={"北":0,"東":90,"南":180,"西":270};
 const DIRS={"北":0,"東北":45,"東":90,"東南":135,"南":180,"西南":225,"西":270,"西北":315};
@@ -238,10 +250,23 @@ const fmt=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(
 function seg(id,obj,key){
   const el=document.getElementById(id);
   el.innerHTML=Object.keys(obj).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("");
-  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset.k)return;
     st[key]=key==="para"?PARA[b.dataset.k]:key==="up"?UP[b.dataset.k]:key==="awn"?AWN[b.dataset.k]:key==="cage"?CAGE[b.dataset.k]:key==="cst"?CST[b.dataset.k]:key==="cat"?CATSW[b.dataset.k]:key==="open"?OPEN[b.dataset.k]:key==="nb"?NB[b.dataset.k]:key==="gap"?GAPS[b.dataset.k]:key==="nbt"?NBT[b.dataset.k]:key==="face"?DIRS[b.dataset.k]:b.dataset.k;draw();});
 }
-seg("city",CITIES,"city");seg("season",SEASONS,"season");seg("face",DIRS,"face");
+seg("city",CITIES,"city");seg("season",SEASONS,"season");
+// 「其他▾」：四個主要城市以外的縣市
+(()=>{const box=document.getElementById("city"), mb=document.createElement("button"); mb.type="button"; mb.id="cityMore"; mb.setAttribute("aria-haspopup","true"); box.appendChild(mb);
+  const pop=document.createElement("div"); pop.id="cityPop"; pop.hidden=true; pop.setAttribute("role","menu");
+  pop.innerHTML=Object.entries(CITY_MORE).map(([g,o])=>`<div class="cg"><span>${g}</span><div class="seg">${Object.keys(o).map(k=>`<button type="button" data-c="${k}">${k}</button>`).join("")}</div></div>`).join("");
+  document.body.appendChild(pop);
+  const place=()=>{const r=mb.getBoundingClientRect(), w=Math.min(300,innerWidth-16); pop.style.width=w+"px"; pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px"; const top=r.bottom+6; pop.style.top=top+"px"; if(top+pop.offsetHeight>innerHeight-8) pop.style.top=Math.max(8,r.top-6-pop.offsetHeight)+"px";};
+  const close=()=>{pop.hidden=true; mb.setAttribute("aria-expanded","false");};
+  mb.addEventListener("click",e=>{e.stopPropagation(); if(pop.hidden){pop.hidden=false; mb.setAttribute("aria-expanded","true"); place();} else close();});
+  pop.addEventListener("click",e=>{const b=e.target.closest("button[data-c]"); if(!b) return; st.city=b.dataset.c; close(); draw();});
+  document.addEventListener("click",e=>{ if(!pop.hidden&&!pop.contains(e.target)&&e.target!==mb) close(); });
+  addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
+  addEventListener("resize",close); document.querySelector(".controls").addEventListener("scroll",close,{passive:true}); addEventListener("scroll",close,{passive:true});
+})();seg("face",DIRS,"face");
 document.getElementById("faz").addEventListener("input",e=>{st.face=+e.target.value;draw()});seg("para",PARA,"para");seg("up",UP,"up");seg("awn",AWN,"awn");seg("cage",CAGE,"cage");seg("cst",CST,"cst");seg("catsw",CATSW,"cat");
 document.getElementById("cw").addEventListener("input",e=>{st.cw=+e.target.value;draw()});
 document.getElementById("alen").addEventListener("input",e=>{st.alen=+e.target.value;draw()});seg("open",OPEN,"open");
@@ -313,6 +338,8 @@ function draw(){
     document.querySelectorAll(`#${id} button`).forEach(b=>{
       const v=map?map[b.dataset.k]:b.dataset.k; b.setAttribute("aria-pressed",String(v===st[key]));});
   }
+  { const mb=document.getElementById("cityMore"), other=!(st.city in CITIES); mb.textContent=(other?st.city:"其他")+" ▾"; mb.setAttribute("aria-pressed",String(other));
+    document.querySelectorAll("#cityPop button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===st.city))); }
   document.getElementById("tval").textContent=fmt(st.time);
   const D=st.depth/100; document.getElementById("dval").textContent=D.toFixed(2)+" m";
   const E=st.awn==="on"?st.alen/100:0, DE=D+E, HT=H-0.08*E; // sheet slopes down ~1:12 outward
@@ -321,7 +348,7 @@ function draw(){
   document.getElementById("cageMore").hidden=st.cage!=="on";
   document.getElementById("cval").textContent=st.cage==="on"?W.toFixed(2)+" m":"（未加）";
   document.getElementById("aval").textContent=st.awn==="on"?(st.alen/100).toFixed(2)+" m":"（未加）";
-  const [lat,lon]=CITIES[st.city], face=st.face, fname=faceName(st.face);
+  const [lat,lon]=CITY_ALL[st.city]||CITIES["台南"], face=st.face, fname=faceName(st.face);
   document.getElementById("faz").value=st.face;
   document.getElementById("fval").textContent=`${fname}向（${st.face}°）`;
   const s=sun(lat,lon,st.season,st.time), g=geom(s,face);
@@ -780,7 +807,7 @@ const STEPS=[
  {title:"這個工具在做什麼",big:["看陽光怎麼照進陽台","左邊調條件，右邊看結果"],
   notes:[{el:()=>$(".controls"),t:"在這裡調條件",side:"in"},{el:secCard,t:"在這裡看結果",side:"in"}]},
  {title:"① 地點與時間",holes:()=>[$(".g1")],notes:[
-  {el:()=>ctl("city"),t:"選你住的城市"},
+  {el:()=>ctl("city"),t:"選你住的城市",s:"其他縣市在「其他」裡"},
   {el:()=>ctl("season"),t:"夏至太陽最高、冬至最低"},
   {el:()=>ctl("time"),t:"拉桿：6～18 點"},
   {el:()=>ctl("catsw"),t:"裝飾用，可隱藏 🐱"}]},
