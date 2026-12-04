@@ -790,6 +790,20 @@ draw();
 #tut button.pri:hover{background:#e9eef0}
 #tut button.ghost{border-color:transparent;opacity:.8;text-decoration:underline;text-underline-offset:4px}
 #tut button[disabled]{opacity:.35;cursor:default}
+#tut .tcard{position:absolute;pointer-events:auto;background:rgba(14,19,22,.94);padding:16px 18px 14px;border-radius:10px;max-width:min(340px,calc(100vw - 32px));box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#tut .tcard .th{font-size:var(--fh);line-height:1.3;margin-bottom:6px}
+#tut .tcard .tn{font-size:var(--fs);opacity:.7;margin-right:10px}
+#tut .tcard .td{font-size:var(--fs);line-height:1.45;margin-bottom:12px}
+#tut .tcard .tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tut .tcard .tb button{font-size:calc(var(--fs)*.85);padding:3px 12px 5px}
+#tut .tl2{list-style:none;margin:0 0 12px;padding:0;font-size:var(--fs);line-height:1.45}
+#tut .tl2 li{margin:2px 0;opacity:.6}
+#tut .tl2 li.now{opacity:1}
+#tut .tl2 li.ok{opacity:.95}
+#tut .tl2 .res{font-size:calc(var(--fs)*.8);margin:2px 0 6px 1.4em;color:#ffd79a;line-height:1.4}
+#tut .tl2 li.fin{opacity:1;margin-top:8px}
+#tut .tl2 .cb{display:inline-block;width:.75em;height:.75em;border:2px solid #fff;border-radius:3px;margin-right:.45em;vertical-align:-.05em;position:relative}
+#tut .tl2 li.ok .cb::after{content:"";position:absolute;left:.18em;top:-.12em;width:.25em;height:.55em;border:solid #ffd79a;border-width:0 3px 3px 0;transform:rotate(40deg)}
 #tut .ask{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;text-align:center;padding:30px 40px 26px;max-width:min(520px,90vw)}
 #tut .ask h3{margin:0 0 8px;font-size:var(--fh);font-weight:400}
 #tut .ask p{margin:0 0 22px;font-size:var(--fs)}
@@ -831,27 +845,27 @@ const nbOn=()=>vis($("#nbCard"));
 
 // ---------- 步驟內容（短句，每句 15 字內） ----------
 const STEPS=[
- {title:"這個工具在做什麼",big:["看陽光怎麼照進陽台","左邊調條件，右邊看結果"],
-  notes:[{el:()=>$(".controls"),t:"在這裡調條件",side:"in"},{el:secCard,t:"在這裡看結果",side:"in"}]},
- {title:"① 地點與時間",holes:()=>[$(".g1")],notes:[
-  {el:()=>ctl("city"),t:"選你住的城市",s:"其他縣市在「其他」裡"},
+ {title:"這個工具在做什麼",intro:true,desc:"看陽光怎麼照進陽台。<br>左邊調條件、中間看剖面、右邊看數值。",
+  notes:[{el:()=>$(".controls"),t:"調條件",side:"in"},{el:secCard,t:"看剖面",side:"in"},{el:()=>$(".side"),t:"看數值",side:"in"}]},
+ {title:"① 地點與時間",desc:"選地點、日期，再拉時間看光線怎麼變。",holes:()=>[$(".g1")],notes:[
+  {el:()=>ctl("city"),t:"選城市（其他縣市按「其他」）"},
   {el:()=>ctl("season"),t:"夏至太陽最高、冬至最低"},
   {el:()=>ctl("time"),t:"拉桿：6～18 點"},
   {el:()=>ctl("catsw"),t:"裝飾用，可隱藏 🐱"}]},
- {title:"② 陽台本體",holes:()=>[$(".g2")],notes:[
-  {el:()=>ctl("face"),t:"陽台面向哪一方",s:"按鈕或拉桿都可以"},
+ {title:"② 陽台本體",desc:"設定陽台的方向、深度和開口。",holes:()=>[$(".g2")],notes:[
+  {el:()=>ctl("face"),t:"陽台面向哪一方"},
   {el:()=>ctl("depth"),t:"拉桿調陽台深度"},
   {el:()=>ctl("para"),t:"實心擋光、鐵柵透光"},
   {el:()=>ctl("open"),t:"落地門或窗戶"},
   {el:()=>ctl("up"),t:"住頂樓就選屋頂"}]},
- {title:"③ 加裝物",holes:()=>[$(".g3")],notes:[
-  {el:()=>ctl("awn"),t:"波浪鐵皮雨遮，不透光",s:"選「加雨遮」可調長度"},
+ {title:"③ 加裝物",desc:"加雨遮或白鐵外擴，看遮陽效果。",holes:()=>[$(".g3")],notes:[
+  {el:()=>ctl("awn"),t:"雨遮：不透光"},
   {el:()=>ctl("alen"),t:"雨遮伸出多長"},
-  {el:()=>ctl("cage"),t:"白鐵欄杆，透光透風",s:"選「加外擴」可調深度"},
+  {el:()=>ctl("cage"),t:"白鐵外擴：透光透風"},
   {el:()=>ctl("cw"),t:"外擴伸出多深"},
   {el:()=>ctl("cst"),t:"只改畫法，不影響計算"}]},
- {title:"④ 鄰棟（對面建築）",holes:()=>[$(".g4")],notes:[
-  {el:()=>ctl("nbsw"),t:"打開才算對面的影子",s:"選「考慮」會多出設定"},
+ {title:"④ 鄰棟（對面建築）",desc:"選「考慮」，把對面建築的影子算進來。",holes:()=>[$(".g4")],notes:[
+  {el:()=>ctl("nbsw"),t:"選「考慮」才算對面影子"},
   {el:()=>ctl("gap"),t:"巷子有多寬"},
   {el:()=>ctl("nfl"),t:"對面有幾層樓"},
   {el:()=>ctl("myf"),t:"我家住幾樓"},
@@ -859,24 +873,24 @@ const STEPS=[
   {el:()=>ctl("nbt"),t:"整排連棟或單棟"},
   {el:()=>ctl("nl"),t:"單棟：對面多寬"},
   {el:()=>ctl("no"),t:"單棟：對面偏左或偏右"}]},
- {title:"剖面圖",holes:()=>[secCard()],notes:[
+ {title:"剖面圖",desc:"從側面切開看：光從幾度射進來、照到哪裡。",holes:()=>[secCard()],notes:[
   {r:()=>linePt("#sec line.ray",.35),t:"橘線：此刻的光"},
-  {r:()=>ctr(pick("#sec text",txt(/°$/))),t:"剖面角（profile angle）",s:"畫遮陽時用這個角度"},
+  {r:()=>ctr(pick("#sec text",txt(/°$/))),t:"剖面角：畫遮陽用"},
   {r:()=>areaPt("#sec polygon",e=>e.getAttribute("fill")==="var(--sun-fill)"),t:"橘色區：陽台照到陽光"},
   {r:()=>ctr(pick("#sec text",txt(/^1[67]:00$/))),t:"細線＋數字：其他整點"},
   {el:()=>$(".legend"),t:"顏色看這裡",nobox:true}]},
- {title:"平面圖＋太陽軌跡",holes:()=>[planCard()],notes:[
+ {title:"太陽軌跡",desc:"從上往下看，太陽一天怎麼走。",holes:()=>[planCard()],notes:[
   {r:()=>polyPt("#plan polyline",.22),t:"橘色曲線：今天太陽走的路"},
   {r:()=>ctr(pick("#plan circle",e=>e.getAttribute("r")==="7")),t:"大圓點：此刻的太陽"},
   {r:()=>ringPt(63.33,215),t:"虛線圈：高度角 30°、60°"},
   {r:()=>ringPt(0,0),t:"圓心：太陽在正頭頂"}]},
- {title:"此刻數值與鄰棟關係圖",holes:()=>[readCard(),$("#nbCard")],notes:[
+ {title:"此刻數值",desc:"此刻的角度和照到的範圍。打開④鄰棟後，下方還有整棟關係圖。",holes:()=>[readCard(),$("#nbCard")],notes:[
   {r:()=>leftPt(pick("#read dt",txt(/高度角/))),t:"太陽離地面多高"},
   {r:()=>leftPt(pick("#read dt",txt(/方位角/))),t:"太陽在哪個方向"},
   {r:()=>leftPt(pick("#read dt",txt(/剖面角/))),t:"畫圖用的角度"},
   {el:()=>$("#nbsvg"),t:"整棟剖面：看誰擋到誰",off:"打開④鄰棟才會出現",nobox:true},
   {el:()=>$("#nbplan"),t:"從上往下看兩棟",nobox:true}]},
- {title:"試試看",task:true}
+ {title:"試試看",task:true,desc:"自己動手，看光線怎麼變。"}
 ];
 
 // ---------- 手繪線條 ----------
@@ -894,93 +908,130 @@ const edgePt=(r,px,py)=>{const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2,dx=px
   const sx=(r.width/2+6)/Math.abs(dx||1e-9),sy=(r.height/2+6)/Math.abs(dy||1e-9),s=Math.min(sx,sy); return [cx+dx*s,cy+dy*s];};
 
 // ---------- 狀態 ----------
-let cur=-1, sig="", raf=0, taskStage=0;
+let cur=-1, sig="", raf=0, lastStage=-1;
 const el=(t,cls,html)=>{const e=document.createElement(t); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;};
 const save=()=>{try{localStorage.setItem(KEY,"done");}catch(e){}};
-function close(){cur=-1; cancelAnimationFrame(raf); root.hidden=true; root.innerHTML=""; help.hidden=false; save(); detachTask();}
-function open(i=0){cur=i; taskStage=0; help.hidden=true; root.hidden=false; sig=""; startStep(); loop();}
-function startStep(){const S=STEPS[cur]; detachTask(); if(S.task) taskStage=Math.min(taskStage,2);
-  const hs=(S.task?[secCard(),ctl("time")]:S.holes?S.holes():[]).filter(vis);
-  // 先捲主頁面（圖卡），再捲左側面板（左側是固定欄，自己會捲）
-  const inCtl=e=>!!e.closest(".controls,.side")&&getComputedStyle(e.closest(".controls,.side")).position==="sticky", main=hs.filter(e=>!inCtl(e)), side=hs.filter(inCtl);
+function close(){cur=-1; cancelAnimationFrame(raf); clearInterval(demoT); root.hidden=true; root.innerHTML=""; help.hidden=false; save();}
+function open(i=0){cur=i; help.hidden=true; root.hidden=false; sig=""; startStep(); loop();}
+function go(i){cur=Math.max(0,Math.min(STEPS.length-1,i)); startStep();}
+const paneOf=e=>{const p=e&&e.closest(".controls,.side"); return p&&getComputedStyle(p).position==="sticky"?p:null;};
+// 讓目標出現在畫面上：先捲整頁（圖卡），再捲左右欄
+function bring(els){ els=els.filter(vis); const main=els.filter(e=>!paneOf(e)), side=els.filter(paneOf);
   if(main.length){ const r=main.map(e=>e.getBoundingClientRect()); const top=Math.min(...r.map(x=>x.top)), bot=Math.max(...r.map(x=>x.bottom));
-    if(top<60||bot>innerHeight-80) scrollBy({top:(bot-top<innerHeight-140)?(top+bot)/2-innerHeight/2:top-70,behavior:"instant"}); }
-  for(const e of side) e.scrollIntoView({block:"nearest",inline:"nearest"});
-  if(S.task) attachTask(); sig=""; }
+    if(top<60||bot>innerHeight-60) scrollBy({top:(bot-top<innerHeight-120)?(top+bot)/2-innerHeight/2:top-70,behavior:"instant"}); }
+  for(const e of side){ const p=paneOf(e), pr=p.getBoundingClientRect(), r=e.getBoundingClientRect(); if(r.top<pr.top+8||r.bottom>pr.bottom-8) p.scrollTop+=r.top-pr.top-Math.max(8,(pr.height-r.height)/2); } }
+function startStep(){ const S=STEPS[cur]; clearInterval(demoT); if(S.task) taskStart(); bring(S.task?[secCard(),taskItem()?taskItem().el():null].filter(Boolean):S.holes?S.holes():[]); sig=""; }
 function loop(){ if(cur<0) return; render(); raf=requestAnimationFrame(loop); }
 if(document.fonts) document.fonts.addEventListener("loadingdone",()=>{sig="";});
 
-// ---------- 畫面 ----------
-function rectOf(e){const r=e.getBoundingClientRect(); return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};}
-function render(){
-  const S=STEPS[cur], W=innerWidth, H=innerHeight;
-  const holes=(S.task?taskHoles():S.holes?S.holes():[]).filter(vis).map(rectOf);
-  const notes=(S.task?taskNotes():S.notes||[]).map(n=>{let r=null,t=n.t,s=n.s;
-      if(n.r) r=n.r(); else { const e=n.el(); if(vis(e)) r=rectOf(e); else if(n.off&&vis(ctl("nbsw"))){ t=n.off; s=null; r=rectOf(ctl("nbsw")); } }
-      if(r&&!r.pt) r=clipTo(r,{left:0,top:0,right:W,bottom:H});
-      return {r,t,s,side:n.side,nobox:n.nobox,off:!r&&n.off};}).filter(n=>n.r);
-  const key=[W,H,cur,taskStage,...holes.map(r=>[r.left,r.top,r.width,r.height].map(Math.round).join()),...notes.map(n=>n.t+[n.r.left,n.r.top,n.r.width,n.r.height].map(Math.round).join())].join("|");
-  if(key===sig) return; sig=key; seed=cur*977+taskStage*31+7;
-  root.innerHTML="";
-  const svg=document.createElementNS(NS,"svg"); svg.setAttribute("class","tl"); root.appendChild(svg);
-  // 半透明黑底＋挖洞
-  let d=`M0,0H${W}V${H}H0Z`; const P=8, R=12;
-  for(const r of holes){const x=r.left-P,y=r.top-P,w=r.width+2*P,h=r.height+2*P; d+=`M${x+R},${y}H${x+w-R}Q${x+w},${y} ${x+w},${y+R}V${y+h-R}Q${x+w},${y+h} ${x+w-R},${y+h}H${x+R}Q${x},${y+h} ${x},${y+h-R}V${y+R}Q${x},${y} ${x+R},${y}Z`;}
-  const dim=document.createElementNS(NS,"path"); dim.setAttribute("class","dim"); dim.setAttribute("d",d); svg.appendChild(dim);
-  const pathOf=(dd,cls="rough")=>{const p=document.createElementNS(NS,"path"); p.setAttribute("class",cls); p.setAttribute("d",dd); svg.appendChild(p);};
-  if(holes.length){ let hd=""; for(const r of holes){const x=r.left-P,y=r.top-P,w=r.width+2*P,h=r.height+2*P; hd+=`M${x+R},${y}H${x+w-R}Q${x+w},${y} ${x+w},${y+R}V${y+h-R}Q${x+w},${y+h} ${x+w-R},${y+h}H${x+R}Q${x},${y+h} ${x},${y+h-R}V${y+R}Q${x},${y} ${x+R},${y}Z`;} pathOf(hd,"dimHole"); }
-  // 標題
-  const head=el("div","lab head",S.task?"試試看":S.title); root.appendChild(head);
-  // 大字（開場）
-  if(S.big){ const b=el("div","big",S.big[0]+`<small>${S.big[1]}</small>`); b.style.top=Math.max(90,H*.36)+"px"; root.appendChild(b); }
-  // 標註位置
-  const U=holes.length?holes.reduce((a,r)=>({left:Math.min(a.left,r.left),top:Math.min(a.top,r.top),right:Math.max(a.right,r.right),bottom:Math.max(a.bottom,r.bottom)}),{left:1e9,top:1e9,right:-1e9,bottom:-1e9}):null;
-  const labs=notes.map(n=>{const e=el("div","lab",n.t+(n.s?`<br>${n.s}`:"")); root.appendChild(e); const b=e.getBoundingClientRect(); return {n,e,w:b.width,h:b.height};});
-  head.style.left="24px"; head.style.top="18px";
-  if(U){ const sl=U.left-P, sr=W-U.right-P, wmax=Math.max(0,...labs.map(l=>l.w));
-    if(Math.max(sl,sr)>=wmax+34){ const right=sr>=sl, gap=Math.max(14,Math.min(56,(right?sr:sl)-wmax-16)), x=right?Math.min(U.right+P+gap,W-wmax-12):Math.max(12,U.left-P-gap-wmax);
-      head.style.left=(right?x:16)+"px";
-      labs.sort((a,b)=>(a.n.r.top+a.n.r.bottom)-(b.n.r.top+b.n.r.bottom)); let y=64;
-      for(const l of labs){ l.y=Math.max(y,(l.n.r.top+l.n.r.bottom)/2-l.h/2); y=l.y+l.h+14; }
-      const over=y-14-(H-80); if(over>0) for(let k=labs.length-1,lim=H-80;k>=0;k--){ const l=labs[k]; l.y=Math.min(l.y,lim-l.h); lim=l.y-14; }
-      for(const l of labs){ l.x=right?x:x+wmax-l.w; l.side=right?"L":"R"; } }
-    else { const below=H-U.bottom-P>U.top-P, gap=24; let x=16, y=below?U.bottom+P+gap+40:Math.max(64,U.top-P-gap-40-Math.max(...labs.map(l=>l.h)));   // 平板直拿：放在上方或下方
-      for(const l of labs){ if(x+l.w>W-16){x=16; y+= (below?1:-1)*(l.h+16);} l.x=x; l.y=y; l.side=below?"T":"B"; x+=l.w+28; } } }
-  else { // 開場：標註放在目標裡面中間偏下
-    for(const l of labs){ const r=l.n.r; l.x=(r.left+r.right)/2-l.w/2; l.y=l.n.side==="in"?Math.min(H-130,Math.max(H*.36+130,Math.min(r.bottom,H)-160)):Math.min(H-140,r.bottom+60); l.side="T"; } }
-  for(const l of labs){ l.x=Math.max(16,Math.min(W-l.w-16,l.x)); l.e.style.left=l.x+"px"; l.e.style.top=l.y+"px"; const r=l.n.r;
-    const ax=l.side==="L"?l.x-8:l.side==="R"?l.x+l.w+8:l.x+l.w/2, ay=l.side==="T"?l.y-6:l.side==="B"?l.y+l.h+6:l.y+Math.min(16,l.h/2);
-    const small=r.width<28&&r.height<28, rr=small?{left:r.left-6,top:r.top-6,right:r.right+6,bottom:r.bottom+6,width:r.width+12,height:r.height+12}:r;
-    if(r.pt){ const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2, c=document.createElementNS(NS,"circle"); c.setAttribute("cx",cx); c.setAttribute("cy",cy); c.setAttribute("r",5); c.setAttribute("class","dot"); svg.appendChild(c); }
-    else if(!l.n.nobox) pathOf(rRect(rr,4));
-    if(l.n.side==="in") continue;
-    const [ex,ey]=edgePt(r.pt?{left:r.left+1,top:r.top+1,right:r.right-1,bottom:r.bottom-1,width:r.width-2,height:r.height-2}:rr,ax,ay); if(Math.hypot(ex-ax,ey-ay)>18) pathOf(rArrow(ax,ay,ex,ey)); }
-  // 下方按鈕列
-  const bar=el("div","bar"); root.appendChild(bar);
-  bar.appendChild(el("span","cnt",`${cur+1}／${STEPS.length}`));
-  const btn=(t,cls,fn,dis)=>{const b=el("button",cls,t); b.type="button"; if(dis) b.disabled=true; b.onclick=fn; bar.appendChild(b); return b;};
-  btn("上一步","",()=>{cur--;startStep();},cur===0);
-  if(S.task){ if(taskStage<2) btn("幫我示範","",demo); btn(taskStage>=2?"完成":"結束說明","pri",close); }
-  else btn("下一步","pri",()=>{cur++;startStep();});
-  btn("跳過","ghost",close);
+// ---------- 版面工具 ----------
+function rectOf(e){const r=e.getBoundingClientRect(); let o={left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}; const p=paneOf(e); if(p) o=clipTo(o,p.getBoundingClientRect()); return o;}
+const R4=(x,y,w,h)=>({left:x,top:y,right:x+w,bottom:y+h,width:w,height:h});
+const pad=(r,p)=>R4(r.left-p,r.top-p,r.width+2*p,r.height+2*p);
+const hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+const area=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+const inView=(r,W,H)=>r.left>=8&&r.top>=8&&r.right<=W-8&&r.bottom<=H-8;
+const union=rs=>rs.reduce((a,r)=>({left:Math.min(a.left,r.left),top:Math.min(a.top,r.top),right:Math.max(a.right,r.right),bottom:Math.max(a.bottom,r.bottom)}),{left:1e9,top:1e9,right:-1e9,bottom:-1e9});
+// 標註：就近放在目標旁邊（目標在亮區裡時，放在亮區外緣），不壓到亮區、說明卡和其他標註
+function placeLabel(t,w,h,holes,avoid,W,H){
+  const cx=(t.left+t.right)/2, cy=(t.top+t.bottom)/2, host=holes.find(o=>cx>=o.left&&cx<=o.right&&cy>=o.top&&cy<=o.bottom), G=host?16:22, B=host||t;
+  let best=null;
+  const tryAt=(x,y,pen)=>{ const r=R4(x,y,w,h); if(!inView(r,W,H)) return; if(avoid.some(a=>hit(pad(r,5),a))) return;
+    const gx=Math.max(0,t.left-r.right,r.left-t.right), gy=Math.max(0,t.top-r.bottom,r.top-t.bottom), d=Math.hypot(gx,gy)+pen; if(!best||d<best.d) best={r,d}; };
+  for(let k=0;k<10;k++){ const off=[0,1,-1,2,-2,3,-3,4,-4,5][k]*(h+8);
+    tryAt(B.right+G, cy-h/2+off, Math.abs(off)*.5); tryAt(B.left-G-w, cy-h/2+off, 15+Math.abs(off)*.5); }
+  for(let k=0;k<7;k++){ const off=[0,.6,-.6,1.2,-1.2,1.8,-1.8][k]*w;
+    tryAt(cx-w/2+off, B.bottom+G, 140+Math.abs(off)*.3); tryAt(cx-w/2+off, B.top-G-h, 160+Math.abs(off)*.3); }
+  return best?best.r:null;
+}
+// 說明卡：貼在亮區旁，不壓到亮區和標註
+function placeCard(w,h,holes,labs,W,H){
+  const U=holes.length?union(holes):R4(W/2,H/2,0,0), all=[...holes,...labs], G=22; const cands=[];
+  const add=(x,y)=>cands.push(R4(Math.max(8,Math.min(W-w-8,x)),Math.max(8,Math.min(H-h-8,y)),w,h));
+  const UL=union([U,...labs]);
+  for(const ref of [U,UL]){ add(ref.right+G,ref.top); add(ref.right+G,ref.bottom-h); add(ref.left-G-w,ref.top); add(ref.left-G-w,ref.bottom-h);
+    add(ref.left,ref.bottom+G); add(ref.right-w,ref.bottom+G); add(ref.left,ref.top-G-h); add(ref.right-w,ref.top-G-h); add((ref.left+ref.right-w)/2,ref.bottom+G); }
+  for(const o of holes){ add(o.right+G,o.top); add(o.left-G-w,o.top); add(o.left,o.bottom+G); add(o.left,o.top-G-h); }
+  add(W-w-16,H-h-16); add(16,H-h-16); add(W-w-16,16); add(16,16); add((W-w)/2,H-h-16);
+  let best=null; for(const c of cands){ const ov=all.reduce((s,a)=>s+area(pad(c,6),a),0); const dx=Math.max(0,U.left-c.right,c.left-U.right), dy=Math.max(0,U.top-c.bottom,c.top-U.bottom);
+    const score=ov*50+Math.hypot(dx,dy); if(!best||score<best.s) best={c,s:score}; }
+  return best.c;
 }
 
-// ---------- 最後一步：自己動手 ----------
+// ---------- 畫面 ----------
+function render(){
+  const S=STEPS[cur], W=innerWidth, H=innerHeight;
+  const ti=S.task?taskItem():null;
+  if(S.task&&taskIdx!==lastStage){ lastStage=taskIdx; if(ti) bring([secCard(),ti.el()]); sig=""; }
+  const holeEls=(S.task?(ti?[ti.el(),secCard()]:[]):S.holes?S.holes():[]).filter(vis);
+  const holes=holeEls.map(rectOf).filter(Boolean);
+  const notes=(S.task?taskNotes(ti):S.notes||[]).map(n=>{let r=null,t=n.t,s=n.s;
+      if(n.r) r=n.r(); else { const e=n.el(); if(vis(e)) r=rectOf(e); else if(n.off&&vis(ctl("nbsw"))){ t=n.off; s=null; r=rectOf(ctl("nbsw")); } }
+      if(r&&!r.pt) r=clipTo(r,{left:0,top:0,right:W,bottom:H});
+      return {r,t,s,side:n.side,nobox:n.nobox};}).filter(n=>n.r);
+  const key=[W,H,cur,taskIdx,taskLog.length,...holes.map(r=>[r.left,r.top,r.width,r.height].map(Math.round).join()),...notes.map(n=>n.t+[n.r.left,n.r.top,n.r.width,n.r.height].map(Math.round).join())].join("|");
+  if(key===sig) return; sig=key; seed=cur*977+taskIdx*31+7;
+  root.innerHTML="";
+  const svg=document.createElementNS(NS,"svg"); svg.setAttribute("class","tl"); root.appendChild(svg);
+  const P=8, RR=12, holePath=hs=>hs.map(r=>{const x=r.left-P,y=r.top-P,w=r.width+2*P,h=r.height+2*P; return `M${x+RR},${y}H${x+w-RR}Q${x+w},${y} ${x+w},${y+RR}V${y+h-RR}Q${x+w},${y+h} ${x+w-RR},${y+h}H${x+RR}Q${x},${y+h} ${x},${y+h-RR}V${y+RR}Q${x},${y} ${x+RR},${y}Z`;}).join("");
+  const pathOf=(dd,cls="rough")=>{const p=document.createElementNS(NS,"path"); p.setAttribute("class",cls); p.setAttribute("d",dd); svg.appendChild(p); return p;};
+  pathOf(`M0,0H${W}V${H}H0Z`+holePath(holes),"dim"); if(holes.length) pathOf(holePath(holes),"dimHole");
+  // 說明卡
+  const card=el("div","tcard"); root.appendChild(card);
+  card.appendChild(el("div","th",`<span class="tn">${cur+1}／${STEPS.length}</span>${S.title}`));
+  if(S.desc) card.appendChild(el("div","td",S.desc));
+  if(S.task) card.appendChild(taskList());
+  const bar=el("div","tb"); card.appendChild(bar);
+  const btn=(t,cls,fn,dis)=>{const b=el("button",cls,t); b.type="button"; if(dis) b.disabled=true; b.onclick=fn; bar.appendChild(b); return b;};
+  btn("上一步","",()=>go(cur-1),cur===0);
+  if(S.task){ if(ti) btn("幫我示範","",demo); btn(ti?"結束":"完成","pri",close); }
+  else btn("下一步","pri",()=>go(cur+1));
+  btn("跳過","ghost",close);
+  // 標註
+  const labs=notes.map(n=>{const e=el("div","lab",n.t+(n.s?`<br>${n.s}`:"")); root.appendChild(e); const b=e.getBoundingClientRect(); return {n,e,w:b.width,h:b.height};});
+  const cb=card.getBoundingClientRect(); let cr;
+  const avoid=holes.map(r=>pad(r,P+2)), placed=[];
+  if(S.intro){ cr=R4((W-cb.width)/2,Math.max(16,H*.42-cb.height/2),cb.width,cb.height); avoid.push(pad(cr,6)); }
+  labs.sort((a,b)=>(a.n.r.top-b.n.r.top));
+  for(const l of labs){ const r=l.n.r;
+    if(l.n.side==="in"){ l.x=(r.left+r.right)/2-l.w/2; l.y=Math.min(r.bottom,H)-l.h-30; if(cr&&hit(R4(l.x,l.y,l.w,l.h),cr)) l.y=Math.min(H-l.h-12,cr.bottom+16); continue; }
+    const p=placeLabel(r,l.w,l.h,holes,[...avoid,...placed],W,H) || R4(Math.min(W-l.w-12,r.right+16),Math.max(12,(r.top+r.bottom)/2-l.h/2),l.w,l.h);
+    l.x=p.left; l.y=p.top; placed.push(pad(p,4)); }
+  if(!cr) cr=placeCard(cb.width,cb.height,holes,placed,W,H);
+  card.style.left=cr.left+"px"; card.style.top=cr.top+"px";
+  pathOf(rRect(cr,2));
+  for(const l of labs){ l.e.style.left=l.x+"px"; l.e.style.top=l.y+"px"; const r=l.n.r, lr=R4(l.x,l.y,l.w,l.h);
+    if(r.pt){ const c=document.createElementNS(NS,"circle"); c.setAttribute("cx",(r.left+r.right)/2); c.setAttribute("cy",(r.top+r.bottom)/2); c.setAttribute("r",5); c.setAttribute("class","dot"); svg.appendChild(c); }
+    else if(!l.n.nobox&&l.n.side!=="in") pathOf(rRect(r,4));
+    else if(l.n.side==="in") pathOf(rRect(r,-6),"rough thin");
+    if(l.n.side==="in") continue;
+    const tc=[(r.left+r.right)/2,(r.top+r.bottom)/2], [ax,ay]=edgePt(pad(lr,-4),tc[0],tc[1]), tr=r.pt?pad(r,-1):pad(r,4), [ex,ey]=edgePt(tr,(lr.left+lr.right)/2,(lr.top+lr.bottom)/2);
+    if(Math.hypot(ex-ax,ey-ay)>14) pathOf(rArrow(ax,ay,ex,ey)); }
+}
+
+// ---------- 最後一步：清單打勾＋顯示變化 ----------
 const TARGET=1020;   // 17:00
-function taskHoles(){return taskStage===0?[ctl("time"),secCard()]:taskStage===1?[ctl("season"),secCard()]:[];}
-function taskNotes(){
-  if(taskStage===0) return [{el:()=>ctl("time"),t:"把時間拉到 17 點看看",s:"光線會變低、照得更深"}, {r:()=>linePt("#sec line.ray",.35),t:"看這條橘線怎麼動"}];
-  if(taskStage===1) return [{el:()=>ctl("season"),t:"再按「冬至」比比看",s:"冬天太陽比較低"}, {r:()=>areaPt("#sec polygon",e=>e.getAttribute("fill")==="var(--sun-fill)")||linePt("#sec line.ray",.35),t:"照到的範圍變了嗎？"}];
-  return [{el:()=>$("#tutHelp"),t:"完成！之後可按這裡再看一次",s:"現在畫面上的設定都可以繼續玩"}];}
-function onTime(){ if(+$("#time").value>=TARGET&&taskStage===0){ taskStage=1; sig=""; } }
-function onSeason(e){ const b=e.target.closest("button"); if(b&&/冬至/.test(b.textContent)&&taskStage===1){ taskStage=2; sig=""; help.hidden=false; } }
-function attachTask(){ $("#time").addEventListener("input",onTime); $("#season").addEventListener("click",onSeason); onTime(); }
-function detachTask(){ $("#time").removeEventListener("input",onTime); $("#season").removeEventListener("click",onSeason); }
+const TASKS=[
+  {t:"把時間拉到 17:00",el:()=>ctl("time"),done:()=>+$("#time").value>=TARGET,lab:"拉這裡"},
+  {t:"再按「冬至」",el:()=>ctl("season"),done:()=>!!$$("#season button").find(b=>/冬至/.test(b.textContent)&&b.getAttribute("aria-pressed")==="true"),lab:"按這裡"}];
+let taskIdx=0, taskLog=[], prevVals=null;
+const readVal=re=>{const dt=$$("#read dt").find(d=>re.test(d.textContent)); return dt?dt.nextElementSibling.textContent.trim():"—";};
+const snap=()=>({p:readVal(/剖面角/), f:readVal(/室內照到/)});
+function taskStart(){ taskIdx=0; taskLog=[]; prevVals=snap(); lastStage=-1; while(taskIdx<TASKS.length&&TASKS[taskIdx].done()){ taskLog[taskIdx]=null; taskIdx++; } }
+function taskItem(){ return taskIdx<TASKS.length?TASKS[taskIdx]:null; }
+function taskCheck(){ if(cur<0||!STEPS[cur].task) return; while(taskIdx<TASKS.length&&TASKS[taskIdx].done()){ const v=snap(); taskLog[taskIdx]={a:prevVals,b:v}; prevVals=v; taskIdx++; sig=""; } }
+$("#time").addEventListener("input",taskCheck); $("#season").addEventListener("click",()=>setTimeout(taskCheck,0));
+function taskList(){ const ul=el("ul","tl2");
+  TASKS.forEach((k,i)=>{ const d=i<taskIdx, li=el("li",d?"ok":i===taskIdx?"now":"",`<i class="cb"></i>${k.t}`);
+    const g=taskLog[i]; if(d&&g) li.appendChild(el("div","res",`剖面角 ${g.a.p} → ${g.b.p}<br>室內照到 ${g.a.f} → ${g.b.f}`)); ul.appendChild(li); });
+  if(taskIdx>=TASKS.length) ul.appendChild(el("li","fin","完成！之後可按右上角「？使用說明」再看一次。"));
+  return ul; }
+function taskNotes(ti){ if(!ti) return []; return [{el:ti.el,t:ti.lab},{r:()=>linePt("#sec line.ray",.35),t:"看這條橘線"}]; }
 let demoT=0;
-function demo(){ clearInterval(demoT);
-  if(taskStage===0){ const t=$("#time"); let v=+t.value; if(v>=TARGET){v=600;} const step=v<TARGET?10:-10;
-    demoT=setInterval(()=>{ v+=step; t.value=v; t.dispatchEvent(new Event("input",{bubbles:true})); if(v===TARGET){clearInterval(demoT);} },28); }
-  else if(taskStage===1){ const b=$$("#season button").find(b=>/冬至/.test(b.textContent)); if(b) b.click(); } }
+function demo(){ clearInterval(demoT); const ti=taskItem(); if(!ti) return;
+  if(taskIdx===0){ const t=$("#time"); let v=+t.value; if(v>=TARGET) v=600; const step=10;
+    demoT=setInterval(()=>{ v+=step; t.value=v; t.dispatchEvent(new Event("input",{bubbles:true})); if(v>=TARGET){clearInterval(demoT);} },28); }
+  else { const b=$$("#season button").find(b=>/冬至/.test(b.textContent)); if(b) b.click(); } }
 
 // ---------- 開場詢問 ----------
 function ask(){ help.hidden=true; root.hidden=false; root.innerHTML="";
@@ -996,8 +1047,8 @@ function ask(){ help.hidden=true; root.hidden=false; root.innerHTML="";
 help.onclick=()=>open(0);
 addEventListener("keydown",e=>{ if(root.hidden) return;
   if(e.key==="Escape") close();
-  else if(cur>=0&&(e.key==="ArrowRight")&&!STEPS[cur].task){cur++;startStep();}
-  else if(cur>0&&e.key==="ArrowLeft"){cur--;startStep();} });
+  else if(cur>=0&&(e.key==="ArrowRight")&&!STEPS[cur].task) go(cur+1);
+  else if(cur>0&&e.key==="ArrowLeft") go(cur-1); });
 let seen=null; try{seen=localStorage.getItem(KEY);}catch(e){} if(new URLSearchParams(location.search).get("font")) seen=null;
 if(!seen) setTimeout(ask,400);
 window.__tut={open,close,ask};
